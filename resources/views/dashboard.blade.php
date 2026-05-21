@@ -846,7 +846,6 @@
         <div class="notif-dot"></div>
       </button>
       <button class="icon-btn"><i class="ti ti-refresh"></i></button>
-      <button class="btn-primary"><i class="ti ti-plus"></i> Nova tarefa</button>
     </div>
   </div>
 
