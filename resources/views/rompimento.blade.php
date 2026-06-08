@@ -99,6 +99,31 @@
   .btn-modal-ghost:hover { background: var(--gray-50); border-color: var(--gray-400); }
   .btn-modal-primary { border: none; background: #166ac4; color: #fff; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
   .btn-modal-primary:hover { background: #0d5aaa; }
+  .btn-modal-danger { border: 1px solid #fecaca; background: #fff; color: #dc2626; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-modal-danger:hover { background: #fef2f2; border-color: #f87171; }
+  .modal-foot-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .modal-foot-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .confirm-excluir-overlay {
+    position: fixed; inset: 0; z-index: 110;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(0,0,0,0); visibility: hidden; pointer-events: none;
+    transition: background 0.25s ease, visibility 0.25s;
+  }
+  .confirm-excluir-overlay.open { visibility: visible; pointer-events: auto; background: rgba(0,0,0,0.5); }
+  .confirm-excluir-box {
+    background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200);
+    width: 100%; max-width: 400px; padding: 20px 24px;
+    opacity: 0; transform: scale(0.96) translateY(8px);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .confirm-excluir-overlay.open .confirm-excluir-box { opacity: 1; transform: scale(1) translateY(0); }
+  .confirm-excluir-icon {
+    width: 40px; height: 40px; border-radius: 50%; background: #fef2f2; color: #dc2626;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;
+  }
+  .confirm-excluir-title { font-size: 15px; font-weight: 600; color: var(--gray-950); margin: 0 0 6px; }
+  .confirm-excluir-text { font-size: 13px; color: var(--gray-500); margin: 0 0 18px; line-height: 1.5; }
+  .confirm-excluir-foot { display: flex; justify-content: flex-end; gap: 8px; }
   .modal-tabs { display: flex; border-bottom: 1px solid var(--gray-200); padding: 0 24px; flex-shrink: 0; gap: 0; }
   .modal-tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--gray-500); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
   .modal-tab i { font-size: 14px; }
@@ -124,6 +149,10 @@
   .os-card-code { font-size: 11px; color: var(--gray-400); font-family: 'Courier New', monospace; margin-left: auto; }
   .btn-edit-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
   .btn-edit-os:hover { color: #166ac4; background: #eff6ff; }
+  /* Ações do card de OS: editar e excluir ficam agrupadas à direita do título */
+  .os-card-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .btn-delete-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
+  .btn-delete-os:hover { color: #dc2626; background: #fef2f2; }
   .os-status-wrap { display: inline-flex; align-items: center; }
   .os-status-badge { cursor: pointer; border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 3px; }
   .os-status-badge .badge { pointer-events: none; transition: filter 0.15s; }
@@ -470,19 +499,60 @@
   </div>
 
   <x-slot name="footer">
-    <button onclick="fecharDetalhe()" class="btn-modal btn-modal-ghost">Fechar</button>
-    <button onclick="ativarEdicao()" id="btn-editar" class="btn-modal btn-modal-primary">
-      <i class="ti ti-pencil"></i> Editar
-    </button>
-    <button onclick="salvarEdicao()" id="btn-salvar" class="btn-modal btn-modal-primary" style="display:none">
-      <i class="ti ti-check" style="font-size:14px"></i> Salvar
-    </button>
-    <button onclick="cancelarEdicao()" id="btn-cancelar" class="btn-modal btn-modal-ghost" style="display:none">
-      <i class="ti ti-x" style="font-size:14px"></i> Cancelar
-    </button>
+    <div class="modal-foot-inner">
+      <button type="button" onclick="abrirConfirmacaoExclusao()" id="btn-excluir" class="btn-modal btn-modal-danger" title="Excluir este rompimento">
+        <i class="ti ti-trash" style="font-size:14px"></i> Excluir
+      </button>
+      <div class="modal-foot-actions">
+        <button type="button" onclick="fecharDetalhe()" class="btn-modal btn-modal-ghost">Fechar</button>
+        <button type="button" onclick="ativarEdicao()" id="btn-editar" class="btn-modal btn-modal-primary">
+          <i class="ti ti-pencil"></i> Editar
+        </button>
+        <button type="button" onclick="salvarEdicao()" id="btn-salvar" class="btn-modal btn-modal-primary" style="display:none">
+          <i class="ti ti-check" style="font-size:14px"></i> Salvar
+        </button>
+        <button type="button" onclick="cancelarEdicao()" id="btn-cancelar" class="btn-modal btn-modal-ghost" style="display:none">
+          <i class="ti ti-x" style="font-size:14px"></i> Cancelar
+        </button>
+      </div>
+    </div>
   </x-slot>
 
 </x-modal>
+
+<!-- Confirmação de exclusão -->
+<div id="confirm-excluir-overlay" class="confirm-excluir-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-excluir-title">
+  <div class="confirm-excluir-box">
+    <div class="confirm-excluir-icon"><i class="ti ti-alert-triangle"></i></div>
+    <p class="confirm-excluir-title" id="confirm-excluir-title">Excluir rompimento?</p>
+    <p class="confirm-excluir-text" id="confirm-excluir-text">
+      Esta ação não pode ser desfeita. A tarefa e os dados vinculados serão removidos permanentemente.
+    </p>
+    <div class="confirm-excluir-foot">
+      <button type="button" onclick="fecharConfirmacaoExclusao()" class="btn-modal btn-modal-ghost">Cancelar</button>
+      <button type="button" onclick="confirmarExclusaoTarefa()" id="btn-confirmar-excluir" class="btn-modal btn-modal-danger">
+        <i class="ti ti-trash" style="font-size:14px"></i> Excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmação de exclusão de OS (modal separado da tarefa pai — z-index reutiliza .confirm-excluir-overlay) -->
+<div id="confirm-excluir-os-overlay" class="confirm-excluir-overlay" style="z-index:120" role="dialog" aria-modal="true" aria-labelledby="confirm-excluir-os-title">
+  <div class="confirm-excluir-box">
+    <div class="confirm-excluir-icon"><i class="ti ti-alert-triangle"></i></div>
+    <p class="confirm-excluir-title" id="confirm-excluir-os-title">Excluir ordem de serviço?</p>
+    <p class="confirm-excluir-text" id="confirm-excluir-os-text">
+      Esta ação não pode ser desfeita. A OS será removida permanentemente.
+    </p>
+    <div class="confirm-excluir-foot">
+      <button type="button" onclick="fecharConfirmacaoExclusaoOs()" class="btn-modal btn-modal-ghost">Cancelar</button>
+      <button type="button" onclick="confirmarExclusaoOs()" id="btn-confirmar-excluir-os" class="btn-modal btn-modal-danger">
+        <i class="ti ti-trash" style="font-size:14px"></i> Excluir OS
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL NOVA OS -->
 <x-modal
@@ -671,6 +741,8 @@
   let tecnicosSelecionadosEdicao = [];
   let osDataMap = {};
   let osEditandoId = null;
+  /** ID da OS aguardando confirmação no modal de exclusão (null = nenhuma pendente) */
+  let osExclusaoPendenteId = null;
 
   function debounce(func, delay = 500){
     let timeout;
@@ -743,21 +815,24 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     document.getElementById('os-input-tipo').value = tipoValue;
     document.getElementById('os-input-status').value = os.status || 'aberta';
 
-    const tecnicoSelect = document.getElementById('os-input-tecnico');
-    let encontrou = false;
-    Array.from(tecnicoSelect.options).forEach(opt => {
-      if (opt.value === os.responsavel || opt.text === os.responsavel) {
+    const regiao = document.getElementById('detalhe-conteudo').dataset.regiao || '';
+    carregarTecnicos(regiao, 'os-input-tecnico').then(() => {
+      const tecnicoSelect = document.getElementById('os-input-tecnico');
+      let encontrou = false;
+      Array.from(tecnicoSelect.options).forEach(opt => {
+        if (opt.value === os.responsavel || opt.text === os.responsavel) {
+          opt.selected = true;
+          encontrou = true;
+        }
+      });
+      if (!encontrou && os.responsavel) {
+        const opt = document.createElement('option');
+        opt.value = os.responsavel;
+        opt.text = os.responsavel;
         opt.selected = true;
-        encontrou = true;
+        tecnicoSelect.appendChild(opt);
       }
     });
-    if (!encontrou && os.responsavel) {
-      const opt = document.createElement('option');
-      opt.value = os.responsavel;
-      opt.text = os.responsavel;
-      opt.selected = true;
-      tecnicoSelect.appendChild(opt);
-    }
 
     document.getElementById('modal-os-overlay').classList.add('open');
   }
@@ -805,22 +880,68 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     }
 }
 
-  function fecharDetalhe() {
-    document.getElementById('detalhe-overlay').classList.remove('open');
-    trocarAba('detalhes');
+  function resetBotoesDetalhe() {
+    document.getElementById('btn-excluir').style.display = '';
     document.getElementById('btn-editar').style.display = '';
     document.getElementById('btn-salvar').style.display = 'none';
     document.getElementById('btn-cancelar').style.display = 'none';
+  }
+
+  function fecharDetalhe() {
+    fecharConfirmacaoExclusao();
+    fecharConfirmacaoExclusaoOs();
+    document.getElementById('detalhe-overlay').classList.remove('open');
+    trocarAba('detalhes');
+    resetBotoesDetalhe();
     tecnicosSelecionadosEdicao = [];
   }
 
   function cancelarEdicao() {
     const id = document.getElementById('detalhe-conteudo')?.dataset?.id;
     tecnicosSelecionadosEdicao = [];
-    document.getElementById('btn-editar').style.display = '';
-    document.getElementById('btn-salvar').style.display = 'none';
-    document.getElementById('btn-cancelar').style.display = 'none';
+    resetBotoesDetalhe();
     if (id) window.abrirDetalhe(id);
+  }
+
+  function abrirConfirmacaoExclusao() {
+    const id = document.getElementById('detalhe-conteudo')?.dataset?.id;
+    if (!id) return;
+    const titulo = document.getElementById('detalhe-titulo')?.textContent?.trim() || 'este rompimento';
+    document.getElementById('confirm-excluir-text').textContent =
+      `Tem certeza que deseja excluir "${titulo}"? Esta ação não pode ser desfeita.`;
+    document.getElementById('confirm-excluir-overlay').classList.add('open');
+  }
+
+  function fecharConfirmacaoExclusao() {
+    document.getElementById('confirm-excluir-overlay')?.classList.remove('open');
+  }
+
+  async function confirmarExclusaoTarefa() {
+    const id = document.getElementById('detalhe-conteudo')?.dataset?.id;
+    if (!id) return;
+
+    const token = localStorage.getItem('planner_token');
+    try {
+      const response = await fetch(`/api/rompimentos/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const erro = await response.json();
+        throw new Error(erro.message || 'Erro ao excluir rompimento.');
+      }
+
+      fecharConfirmacaoExclusao();
+      fecharDetalhe();
+      window.carregarRompimentos();
+    } catch (err) {
+      console.error('Erro ao excluir rompimento:', err.message);
+      alert(err.message || 'Erro ao excluir rompimento.');
+    }
   }
 
   document.getElementById('modal-overlay').addEventListener('click', function(e) {
@@ -831,8 +952,27 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     if (e.target === this) fecharDetalhe();
   });
 
+  document.getElementById('confirm-excluir-overlay')?.addEventListener('click', function(e) {
+    if (e.target === this) fecharConfirmacaoExclusao();
+  });
+
+  document.getElementById('confirm-excluir-os-overlay')?.addEventListener('click', function(e) {
+    if (e.target === this) fecharConfirmacaoExclusaoOs();
+  });
+
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') { fecharDetalhe(); fecharModal(); }
+    if (e.key !== 'Escape') return;
+    // Fecha modais de confirmação na ordem: OS → tarefa pai → detalhe/criar
+    if (document.getElementById('confirm-excluir-os-overlay')?.classList.contains('open')) {
+      fecharConfirmacaoExclusaoOs();
+      return;
+    }
+    if (document.getElementById('confirm-excluir-overlay')?.classList.contains('open')) {
+      fecharConfirmacaoExclusao();
+      return;
+    }
+    fecharDetalhe();
+    fecharModal();
   });
 
   // ─── PRIORIDADE ───
@@ -912,17 +1052,30 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     if (!regiao && destino === 'dropdown-tecnicos') return;
 
     const token = localStorage.getItem('planner_token');
-    const url = regiao ? `/api/tecnicos?regiao=${encodeURIComponent(regiao)}` : '/api/tecnicos';
-    const res = await fetch(url, {
-        headers: { 'Authorization': 'Bearer ' + token }
-    });
-    const tecnicos = await res.json();
+    const headers = { 'Authorization': 'Bearer ' + token };
+
+    async function buscarTecnicos(regiaoFiltro) {
+      const url = regiaoFiltro
+        ? `/api/tecnicos?regiao=${encodeURIComponent(regiaoFiltro)}`
+        : '/api/tecnicos';
+      const res = await fetch(url, { headers });
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    }
+
+    let tecnicos = await buscarTecnicos(regiao);
+    if (regiao && destino === 'os-input-tecnico' && tecnicos.length === 0) {
+      tecnicos = await buscarTecnicos(null);
+    }
 
     const el = document.getElementById(destino);
     if (!el) return;
 
     if (el.tagName === 'SELECT') {
-        el.innerHTML = '<option value="">Selecione...</option>'
+        const placeholder = destino === 'filtro-tecnico'
+          ? '<option value="">Todos os técnicos</option>'
+          : '<option value="">Selecione...</option>';
+        el.innerHTML = placeholder
             + tecnicos.map(t => `<option value="${t.nome}">${t.nome}</option>`).join('');
         return;
     }
@@ -1040,6 +1193,7 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
 
   // ─── EDIÇÃO ───
   function ativarEdicao() {
+    document.getElementById('btn-excluir').style.display = 'none';
     document.getElementById('btn-editar').style.display = 'none';
     document.getElementById('btn-salvar').style.display = 'flex';
     document.getElementById('btn-cancelar').style.display = 'flex';
@@ -1189,6 +1343,66 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     }
   }
 
+  // ─── EXCLUSÃO DE OS ───────────────────────────────────────────────────────
+  // Fluxo: botão lixeira no card → modal de confirmação → DELETE /api/op-tasks/{id}
+  // A tarefa pai (rompimento) permanece; apenas a OS vinculada é removida.
+
+  /** Abre o modal pedindo confirmação antes de excluir uma OS */
+  window.abrirConfirmacaoExclusaoOs = function(osId, event) {
+    if (event) event.stopPropagation();
+    const os = osDataMap[osId];
+    if (!os) return;
+
+    osExclusaoPendenteId = osId;
+    const titulo = os.titulo || os.taskCode || 'esta OS';
+    document.getElementById('confirm-excluir-os-text').textContent =
+      `Tem certeza que deseja excluir "${titulo}"? Esta ação não pode ser desfeita.`;
+    document.getElementById('confirm-excluir-os-overlay').classList.add('open');
+  };
+
+  /** Cancela a exclusão pendente e fecha o modal */
+  function fecharConfirmacaoExclusaoOs() {
+    osExclusaoPendenteId = null;
+    document.getElementById('confirm-excluir-os-overlay')?.classList.remove('open');
+  }
+
+  /** Confirma e executa DELETE na API; recarrega a lista de OS da tarefa pai */
+  async function confirmarExclusaoOs() {
+    const osId = osExclusaoPendenteId;
+    if (!osId) return;
+
+    const parentId = document.getElementById('detalhe-conteudo')?.dataset?.id;
+    const token = localStorage.getItem('planner_token');
+    const btn = document.getElementById('btn-confirmar-excluir-os');
+
+    btn.disabled = true;
+    try {
+      const response = await fetch(`/api/op-tasks/${osId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const erro = await response.json();
+        throw new Error(erro.message || 'Erro ao excluir ordem de serviço.');
+      }
+
+      delete osDataMap[osId];
+      fecharConfirmacaoExclusaoOs();
+      if (parentId) carregarOS(parentId);
+      if (window.carregarRompimentos) window.carregarRompimentos();
+    } catch (err) {
+      console.error('Erro ao excluir OS:', err.message);
+      alert(err.message || 'Erro ao excluir ordem de serviço.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  window.confirmarExclusaoOs = confirmarExclusaoOs;
+
 async function carregarOS(rompimentoId) {
     const token = localStorage.getItem('planner_token');
     const response = await fetch(`/api/rompimentos/${rompimentoId}/os`, {
@@ -1244,9 +1458,14 @@ async function carregarOS(rompimentoId) {
             <div class="os-card" style="border-left-color:${border}">
                 <div class="os-card-row">
                     <span class="os-card-title">${os.titulo}</span>
-                    <button class="btn-edit-os" title="Editar OS" onclick="editarOs(${os.id})">
-                        <i class="ti ti-pencil" style="font-size:12px"></i>
-                    </button>
+                    <div class="os-card-actions">
+                      <button type="button" class="btn-edit-os" title="Editar OS" onclick="editarOs(${os.id})">
+                          <i class="ti ti-pencil" style="font-size:12px"></i>
+                      </button>
+                      <button type="button" class="btn-delete-os" title="Excluir OS" onclick="abrirConfirmacaoExclusaoOs(${os.id}, event)">
+                          <i class="ti ti-trash" style="font-size:12px"></i>
+                      </button>
+                    </div>
                 </div>
                 <div class="os-card-meta">
                     <span class="os-card-av">${av}</span>
@@ -1811,5 +2030,6 @@ window.carregarRompimentos = carregarRompimentos;
   initKanbanDragDrop();
   carregarRompimentos();
   carregarTecnicos(null, 'filtro-tecnico');
+  carregarTecnicos(null, 'os-input-tecnico');
 </script>
 @endsection
