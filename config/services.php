@@ -97,6 +97,79 @@ return [
     ],
 
     /*
+    | Telegram Bot (paralelo ao Google Chat / Nicon).
+    | Post no CANAL + comentários no grupo de discussão vinculado.
+    | - Teste       → grupo (-1000000000000) / BACKUP (-1000000000000)
+    | - Goval       → grupo (-1000000000000) / grupo (-1000000000000)
+    | - Vale do Aço → grupo (-1000000000000) / grupo (-1000000000000)
+    | Override:
+    |   TELEGRAM_CHAT_IDS={"Goval":-1000000000000,"Vale do Aço":-1000000000000,"Teste":-1000000000000}
+    |   TELEGRAM_DISCUSSION_CHAT_IDS={"Goval":-1000000000000,"Vale do Aço":-1000000000000,"Teste":-1000000000000}
+    */
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'api_base' => rtrim(env('TELEGRAM_API_BASE', 'https://api.telegram.org'), '/'),
+        'timeout' => (int) env('TELEGRAM_TIMEOUT', 30),
+        'chat_enabled' => filter_var(env('TELEGRAM_CHAT_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+        'discussion_chat_id' => env('TELEGRAM_DISCUSSION_CHAT_ID'),
+        'chat_ids' => array_replace(
+            [
+                'Teste' => -1000000000000,
+                'TESTE' => -1000000000000,
+                'teste' => -1000000000000,
+                'Backup' => -1000000000000,
+                'backup' => -1000000000000,
+                'Goval' => -1000000000000,
+                'GOVAL' => -1000000000000,
+                'goval' => -1000000000000,
+                'Governador Valadares' => -1000000000000,
+                'Vale do Aço' => -1000000000000,
+                'Vale do Aco' => -1000000000000,
+                'VALE_DO_ACO' => -1000000000000,
+                'vale do aço' => -1000000000000,
+                'vale do aco' => -1000000000000,
+            ],
+            (static function (): array {
+                $decoded = json_decode(env('TELEGRAM_CHAT_IDS', '{}'), true) ?: [];
+                $out = [];
+                foreach ($decoded as $k => $v) {
+                    $out[$k] = is_numeric($v) ? (int) $v : $v;
+                }
+
+                return $out;
+            })()
+        ),
+        'discussion_chat_ids' => array_replace(
+            [
+                'Teste' => -1000000000000,
+                'TESTE' => -1000000000000,
+                'teste' => -1000000000000,
+                'Backup' => -1000000000000,
+                'backup' => -1000000000000,
+                'Goval' => -1000000000000,
+                'GOVAL' => -1000000000000,
+                'goval' => -1000000000000,
+                'Governador Valadares' => -1000000000000,
+                'Vale do Aço' => -1000000000000,
+                'Vale do Aco' => -1000000000000,
+                'VALE_DO_ACO' => -1000000000000,
+                'vale do aço' => -1000000000000,
+                'vale do aco' => -1000000000000,
+            ],
+            (static function (): array {
+                $decoded = json_decode(env('TELEGRAM_DISCUSSION_CHAT_IDS', '{}'), true) ?: [];
+                $out = [];
+                foreach ($decoded as $k => $v) {
+                    $out[$k] = is_numeric($v) ? (int) $v : $v;
+                }
+
+                return $out;
+            })()
+        ),
+    ],
+
+    /*
     | Verificação SSL do cliente HTTP (Google Chat, Nicon, etc.).
     | Em local no Windows, defina HTTP_VERIFY_SSL=false se aparecer cURL error 60.
     */
