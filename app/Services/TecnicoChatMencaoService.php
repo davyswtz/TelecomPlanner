@@ -43,13 +43,16 @@ class TecnicoChatMencaoService
     /** @var array<string, array{id: int, username: ?string, nome: string}> telegram por google_chat_id */
     private array $telegramPorGoogleId = [];
 
-    /** @var array<string, string> */
-    private const ALIASES_PARA_ID = [
-                    ];
+    /** @var array<string, string> apelido → nome canônico (normalizados) */
+    private array $aliases = [];
 
     public function __construct(
         private TecnicoNomeResolver $nomes,
     ) {
+        foreach ((array) config('planner.tecnico_aliases', []) as $alias => $canonico) {
+            $this->aliases[$this->chave((string) $alias)] = $this->chave((string) $canonico);
+        }
+
         $this->carregarIndice();
     }
 
@@ -257,7 +260,7 @@ class TecnicoChatMencaoService
             return null;
         }
 
-        $chave = self::ALIASES_PARA_ID[$chave] ?? $chave;
+        $chave = $this->aliases[$chave] ?? $chave;
         if (isset($this->idsPorChave[$chave])) {
             return $this->idsPorChave[$chave];
         }
@@ -279,7 +282,7 @@ class TecnicoChatMencaoService
             return null;
         }
 
-        $chave = self::ALIASES_PARA_ID[$chave] ?? $chave;
+        $chave = $this->aliases[$chave] ?? $chave;
         if (isset($this->niconIdsPorChave[$chave])) {
             return $this->niconIdsPorChave[$chave];
         }
@@ -401,7 +404,7 @@ class TecnicoChatMencaoService
             }
         }
 
-        foreach (self::ALIASES_PARA_ID as $alias => $canonico) {
+        foreach ($this->aliases as $alias => $canonico) {
             $chaveAlias = $this->chave($alias);
             $chaveCanonico = $this->chave($canonico);
             if ($chaveAlias === '') {

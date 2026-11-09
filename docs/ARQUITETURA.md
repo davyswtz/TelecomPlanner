@@ -1,4 +1,4 @@
-# Planner Telecom v2 — Documentação do Sistema
+# TelecomPlanner — Arquitetura e regras de negócio
 
 Documentação gerada com base no código atual do repositório. Objetivo: explicar arquitetura, fluxos e **regras de negócio**.
 
@@ -423,7 +423,7 @@ flowchart LR
 
 ## 8. Banco de dados
 
-### Schema Hostinger (dump `localhost.sql`)
+### Schema Hostinger (dump `dump.sql`)
 
 15 tabelas de negócio:
 
@@ -452,7 +452,7 @@ flowchart LR
 
 ```bash
 # 1. Importar dump da Hostinger
-mysql -u USUARIO -p NOME_DO_BANCO < localhost.sql
+mysql -u USUARIO -p NOME_DO_BANCO < dump.sql
 
 # 2. Conferir o que falta
 php artisan db:schema-check
@@ -534,4 +534,4 @@ public/js/
 
 ---
 
-*Última atualização: junho/2026 — baseada no estado atual do repositório Planner-Tecom-v2.*
+

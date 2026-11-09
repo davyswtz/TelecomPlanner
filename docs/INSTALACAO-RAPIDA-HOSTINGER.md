@@ -7,7 +7,7 @@ Guia mínimo: **gerar ZIP → enviar → preencher `.env` → um comando**.
 ## 1. Gerar o pacote (no seu PC)
 
 ```powershell
-cd C:\Projetos\Planner-Tecom-v2
+cd C:\Projetos\TelecomPlanner
 .\deploy\build-hostinger-pack.ps1
 ```
 

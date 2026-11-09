@@ -2,12 +2,12 @@
 
 /**
  * Teste manual: criar, editar, OS vinculada e exclusão de otimização de rede no banco.
- * Uso: php tests/manual_otimizacao_rede_test.php
+ * Uso: php scripts/probes/otimizacao_rede.php
  */
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../../vendor/autoload.php';
 
-$app = require __DIR__ . '/../bootstrap/app.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use App\Models\OpTask;

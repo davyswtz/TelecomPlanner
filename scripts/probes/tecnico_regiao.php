@@ -2,7 +2,7 @@
 
 /**
  * Teste manual: criar/editar técnico e verificar região em tecnicos.
- * Uso: php tests/manual_tecnico_regiao_test.php
+ * Uso: php scripts/probes/tecnico_regiao.php
  */
 
 use App\Http\Controllers\Api\UsuarioController;
@@ -12,8 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require __DIR__ . '/../vendor/autoload.php';
-$app = require __DIR__ . '/../bootstrap/app.php';
+require __DIR__ . '/../../vendor/autoload.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 $username = 'teste.tecnico.' . bin2hex(random_bytes(3));

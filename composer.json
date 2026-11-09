@@ -1,10 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "davyswtz/telecom-planner",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "Gestão operacional para equipes de campo de telecom: Kanban, ordens de serviço, agenda de técnicos e notificações multicanal.",
+    "keywords": ["laravel", "telecom", "kanban", "ordem-de-servico", "isp"],
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.8",

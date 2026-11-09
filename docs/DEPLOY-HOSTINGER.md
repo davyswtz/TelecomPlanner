@@ -11,7 +11,7 @@ Nesse plano **não dá** para rodar Laravel Reverb (`php artisan reverb:start`).
 | Item | Onde configurar |
 |------|-----------------|
 | Código PHP | Upload ou Git no servidor |
-| Banco MySQL | hPanel → Bancos de dados (ou importar `localhost.sql`) |
+| Banco MySQL | hPanel → Bancos de dados (ou importar `dump.sql`) |
 | Domínio / HTTPS | hPanel → Domínios |
 | Tempo real | Conta gratuita em [dashboard.pusher.com](https://dashboard.pusher.com/) |
 | `.env` | Modelo: `deploy/env/hostinger.env.example` |
@@ -100,8 +100,8 @@ Webhooks do Google Chat vêm do banco (`app_config`), não do `.env`.
 
 Se já existe dump da produção:
 
-1. hPanel → **phpMyAdmin** → importar `localhost.sql`
-2. Ou via SSH: `mysql -u USUARIO -p BANCO < localhost.sql`
+1. hPanel → **phpMyAdmin** → importar `dump.sql`
+2. Ou via SSH: `mysql -u USUARIO -p BANCO < dump.sql`
 
 Depois:
 
@@ -110,7 +110,7 @@ php artisan db:schema-check   # opcional — conferência
 php artisan migrate --force   # cria personal_access_tokens etc.
 ```
 
-Detalhes das tabelas: seção 8 em `docs/DOCUMENTACAO.md`.
+Detalhes das tabelas: seção 8 em `docs/ARQUITETURA.md`.
 
 ---
 
@@ -191,11 +191,13 @@ chmod -R ug+rwx storage bootstrap/cache
 deploy/
 ├── hostinger-post-deploy.sh
 └── env/
-    └── hostinger.env.example    ← use este na Hostinger
+    ├── hostinger.env.example      ← hospedagem compartilhada
+    ├── hostinger-vps.env.example
+    └── docker.env.example
 
 deploy/supervisor/ e deploy/nginx/  → só para VPS (não se aplica ao seu plano)
 ```
 
 ---
 
-*Última atualização: junho/2026*
+

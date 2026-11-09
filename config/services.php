@@ -59,33 +59,14 @@ return [
         'sinal_tentativas' => max(1, (int) env('NICON_SINAL_TENTATIVAS', 3)),
         /*
          | Chat Nicon (paralelo ao webhook Google Chat).
-         | Goval → conversa 4143 (subtópicos por tarefa).
-         | Override via NICON_CHAT_CONVERSAS={"Vale do Aço":1234}
+         | IDs das conversas por região, via .env:
+         |   NICON_CHAT_CONVERSAS={"Goval":1234,"Vale do Aço":5678,"Teste":9012}
+         | Aliases (GOVAL, Governador Valadares, Caratinga, Backup…) são resolvidos
+         | em NiconChatNotificacaoService.
          */
         'chat_enabled' => filter_var(env('NICON_CHAT_ENABLED', false), FILTER_VALIDATE_BOOL),
         'chat_conversa_id' => (int) env('NICON_CHAT_CONVERSA_ID', 0),
-        'chat_conversas' => array_replace(
-            [
-                'Goval' => 4143,
-                'GOVAL' => 4143,
-                'Governador Valadares' => 4143,
-                'goval' => 4143,
-                'governador valadares' => 4143,
-                'Vale do Aço' => 4140,
-                'Vale do Aco' => 4140,
-                'VALE_DO_ACO' => 4140,
-                'vale do aço' => 4140,
-                'vale do aco' => 4140,
-                'Caratinga' => 4140,
-                'caratinga' => 4140,
-                'Teste' => 4180,
-                'TESTE' => 4180,
-                'teste' => 4180,
-                'Backup' => 4180,
-                'backup' => 4180,
-            ],
-            array_map('intval', json_decode(env('NICON_CHAT_CONVERSAS', '{}'), true) ?: [])
-        ),
+        'chat_conversas' => array_map('intval', json_decode(env('NICON_CHAT_CONVERSAS', '{}'), true) ?: []),
         'cidades' => [
             1659 => 'Governador Valadares',
             1701 => 'Ipatinga',
@@ -97,14 +78,18 @@ return [
     ],
 
     /*
+    | Nominatim (OpenStreetMap) exige um contato no User-Agent.
+    */
+    'nominatim' => [
+        'contato' => env('NOMINATIM_CONTATO', env('MAIL_FROM_ADDRESS')),
+    ],
+
+    /*
     | Telegram Bot (paralelo ao Google Chat / Nicon).
-    | Post no CANAL + comentários no grupo de discussão vinculado.
-    | - Teste       → grupo (-1000000000000) / BACKUP (-1000000000000)
-    | - Goval       → grupo (-1000000000000) / grupo (-1000000000000)
-    | - Vale do Aço → grupo (-1000000000000) / grupo (-1000000000000)
-    | Override:
-    |   TELEGRAM_CHAT_IDS={"Goval":-1000000000000,"Vale do Aço":-1000000000000,"Teste":-1000000000000}
-    |   TELEGRAM_DISCUSSION_CHAT_IDS={"Goval":-1000000000000,"Vale do Aço":-1000000000000,"Teste":-1000000000000}
+    | Post no CANAL + comentários no grupo de discussão vinculado, por região:
+    |   TELEGRAM_CHAT_IDS={"Goval":-100…,"Vale do Aço":-100…,"Teste":-100…}
+    |   TELEGRAM_DISCUSSION_CHAT_IDS={"Goval":-100…,"Vale do Aço":-100…,"Teste":-100…}
+    | Aliases de região são resolvidos em TelegramChatNotificacaoService.
     */
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
@@ -113,59 +98,13 @@ return [
         'chat_enabled' => filter_var(env('TELEGRAM_CHAT_ENABLED', false), FILTER_VALIDATE_BOOL),
         'chat_id' => env('TELEGRAM_CHAT_ID'),
         'discussion_chat_id' => env('TELEGRAM_DISCUSSION_CHAT_ID'),
-        'chat_ids' => array_replace(
-            [
-                'Teste' => -1000000000000,
-                'TESTE' => -1000000000000,
-                'teste' => -1000000000000,
-                'Backup' => -1000000000000,
-                'backup' => -1000000000000,
-                'Goval' => -1000000000000,
-                'GOVAL' => -1000000000000,
-                'goval' => -1000000000000,
-                'Governador Valadares' => -1000000000000,
-                'Vale do Aço' => -1000000000000,
-                'Vale do Aco' => -1000000000000,
-                'VALE_DO_ACO' => -1000000000000,
-                'vale do aço' => -1000000000000,
-                'vale do aco' => -1000000000000,
-            ],
-            (static function (): array {
-                $decoded = json_decode(env('TELEGRAM_CHAT_IDS', '{}'), true) ?: [];
-                $out = [];
-                foreach ($decoded as $k => $v) {
-                    $out[$k] = is_numeric($v) ? (int) $v : $v;
-                }
-
-                return $out;
-            })()
+        'chat_ids' => array_map(
+            static fn ($v) => is_numeric($v) ? (int) $v : $v,
+            json_decode(env('TELEGRAM_CHAT_IDS', '{}'), true) ?: []
         ),
-        'discussion_chat_ids' => array_replace(
-            [
-                'Teste' => -1000000000000,
-                'TESTE' => -1000000000000,
-                'teste' => -1000000000000,
-                'Backup' => -1000000000000,
-                'backup' => -1000000000000,
-                'Goval' => -1000000000000,
-                'GOVAL' => -1000000000000,
-                'goval' => -1000000000000,
-                'Governador Valadares' => -1000000000000,
-                'Vale do Aço' => -1000000000000,
-                'Vale do Aco' => -1000000000000,
-                'VALE_DO_ACO' => -1000000000000,
-                'vale do aço' => -1000000000000,
-                'vale do aco' => -1000000000000,
-            ],
-            (static function (): array {
-                $decoded = json_decode(env('TELEGRAM_DISCUSSION_CHAT_IDS', '{}'), true) ?: [];
-                $out = [];
-                foreach ($decoded as $k => $v) {
-                    $out[$k] = is_numeric($v) ? (int) $v : $v;
-                }
-
-                return $out;
-            })()
+        'discussion_chat_ids' => array_map(
+            static fn ($v) => is_numeric($v) ? (int) $v : $v,
+            json_decode(env('TELEGRAM_DISCUSSION_CHAT_IDS', '{}'), true) ?: []
         ),
     ],
 

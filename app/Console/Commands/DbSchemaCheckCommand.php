@@ -11,7 +11,7 @@ class DbSchemaCheckCommand extends Command
 
     protected $description = 'Compara tabelas do banco com o schema esperado (Hostinger + Laravel)';
 
-    /** Tabelas do dump Hostinger (localhost.sql) */
+    /** Tabelas do dump Hostinger (dump.sql) */
     private array $hostingerTables = [
         'app_activity_event',
         'app_config',

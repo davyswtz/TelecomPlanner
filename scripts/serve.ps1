@@ -6,4 +6,5 @@ if (-not (Get-Command php -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
+Set-Location (Join-Path $PSScriptRoot "..")
 php artisan serve @args

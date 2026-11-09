@@ -1,146 +1,87 @@
-# Planner Telecom v2
+<div align="center">
 
-Sistema de **gestão operacional** para equipes de campo de telecom. Centraliza o acompanhamento de demandas (rompimentos, manutenções, correções de sinal, etc.) em **Kanban**, com **Ordens de Serviço (OS)**, agenda de técnicos, anexos e notificações em tempo real para as equipes (Google Chat, Nicon e Telegram).
+# TelecomPlanner
 
-> Produção de referência: [planner.seudominio.com.br](https://planner.seudominio.com.br)
+**Gestão operacional para equipes de campo de telecom**
+
+Kanban por tipo de demanda, ordens de serviço, agenda de técnicos e notificações automáticas no Google Chat, Telegram e Nicon.
+
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+
+</div>
 
 ---
 
 ## Sumário
 
-- [Propósito](#propósito)
-- [Dores que o sistema resolve](#dores-que-o-sistema-resolve)
-- [Vantagens](#vantagens)
-- [Módulos e funcionalidades](#módulos-e-funcionalidades)
-- [Stack tecnológica](#stack-tecnológica)
+- [Visão geral](#visão-geral)
+- [Funcionalidades](#funcionalidades)
+- [Stack](#stack)
 - [Arquitetura](#arquitetura)
-- [Integrações](#integrações)
-- [Pré-requisitos](#pré-requisitos)
-- [Como rodar localmente](#como-rodar-localmente)
-- [Como rodar com Docker](#como-rodar-com-docker)
-- [Variáveis de ambiente](#variáveis-de-ambiente)
-- [Testes úteis (Telegram / Nicon)](#testes-úteis-telegram--nicon)
+- [Começando](#começando)
+- [Configuração](#configuração)
+- [Testes](#testes)
 - [Deploy](#deploy)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Documentação adicional](#documentação-adicional)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Documentação](#documentação)
 
 ---
 
-## Propósito
+## Visão geral
 
-O **Planner Telecom** nasceu para organizar o trabalho diário das operações de rede: do chamado até a finalização em campo.
+Em operações de rede, o status do trabalho de campo costuma ficar espalhado em planilhas, grupos de mensagem e sistemas que não conversam entre si. O **TelecomPlanner** centraliza o ciclo inteiro — do chamado à finalização em campo — em um único painel.
 
-Em vez de espalhar status em planilhas, grupos de WhatsApp e sistemas isolados, o Planner oferece:
-
-1. **Um quadro Kanban por tipo de demanda** (rompimento, troca de poste, correção de sinal, etc.)
-2. **Ordens de Serviço vinculadas** à tarefa pai, com técnicos, anexos e histórico
-3. **Notificações automáticas** nos canais oficiais da operação quando o status muda
-4. **Consulta a inventário/sinal** (Nicon / GeoGrid) sem sair do fluxo operacional
-5. **Agenda operacional** para encaixar OS na escala dos técnicos
-
-O núcleo do domínio é a entidade `OpTask`: toda demanda (pai ou OS filha) vive na mesma tabela, diferenciada por `categoria` e `parent_task_id`.
-
----
-
-## Dores que o sistema resolve
-
-| Dor no dia a dia | Como o Planner ataca |
-|------------------|----------------------|
-| Status de campo “perdido” em conversas e planilhas | Kanban com colunas de status e filtros por região/técnico |
-| Equipe de chat não sabe quando uma OS avançou | Notificação automática (Google Chat / Nicon / Telegram) no arraste de card |
-| Falta de rastreio entre demanda e OS filhas | Hierarquia pai → OS, com sequência e detalhe por card |
-| Coordenadas / endereço difíceis de comunicar | Formatação de coordenadas clicáveis + reverse geocoding |
-| Anexos de campo (fotos) não chegam ao time de suporte | Upload de anexos na OS + espelho no chat (imagem no comentário/tópico) |
-| Escala de técnicos desorganizada | Módulo de agenda com OS disponíveis, duração e indisponibilidades |
-| Consulta de caixa/sinal em outro sistema | Telas e APIs integradas ao Nicon / GeoGrid |
-| Ambientes diferentes (Goval, Vale do Aço, Teste) | Webhooks e chats **por região** |
+| Problema | Como o TelecomPlanner resolve |
+|----------|-------------------------------|
+| Status de campo perdido em conversas e planilhas | Kanban com colunas de status e filtros por região e técnico |
+| Equipe não sabe quando uma OS avançou | Notificação automática no chat da região a cada mudança de status |
+| Falta de rastreio entre demanda e OS | Hierarquia tarefa pai → OS filhas, com sequência, anexos e histórico |
+| Endereços e coordenadas difíceis de comunicar | Coordenadas clicáveis e geocodificação reversa |
+| Escala de técnicos desorganizada | Agenda operacional com duração das OS e indisponibilidades |
+| Consulta de caixa/sinal em outro sistema | Integração com Nicon e GeoGrid dentro do fluxo |
 
 ---
 
-## Vantagens
+## Funcionalidades
 
-- **Operação visual**: o time enxerga o funil de demandas no Kanban, não só em lista
-- **Multi-região**: Goval, Vale do Aço, Teste (e aliases) com canais e webhooks separados
-- **Notificação multi-canal**: Google Chat (webhooks), Nicon Chat e Telegram em paralelo — falha em um não bloqueia os outros
-- **Tempo quase real no board**: long polling (`/api/planner/changes/wait`) + broadcast (Reverb local / Pusher em hospedagem compartilhada)
-- **Histórico e anexos** por tarefa/OS
-- **Permissões de usuário** e gestão de técnicos
-- **Templates de mensagem** editáveis (tela de mensagens)
-- **Deploy flexível**: local, Docker ou Hostinger (compartilhada / VPS)
-- **Código orientado a serviços** (`app/Services/*`) — regras de negócio fora dos controllers
+**Operação**
+- Kanban por tipo de demanda: rompimento, troca de poste, troca de etiqueta, otimização de rede, atendimento, correção de sinal, manutenção corretiva e certificação CEMIG
+- Ordens de serviço vinculadas à tarefa pai, com sequência, anexos (fotos) e histórico
+- Agenda operacional para encaixar OS na escala dos técnicos
+- Dashboard com métricas e mapa de calor das OS
+- Exportação de OS para Excel
 
----
+**Comunicação**
+- Notificações em paralelo no **Google Chat** (webhooks), **Telegram** (canal + grupo de discussão) e **Nicon Chat** — a falha de um canal não bloqueia os outros
+- Uma thread/tópico por tarefa, com OS e anexos publicados como respostas
+- Canais e webhooks separados **por região**
+- Templates de mensagem editáveis pela interface
 
-## Módulos e funcionalidades
-
-| Rota | Módulo |
-|------|--------|
-| `/login` | Autenticação |
-| `/dashboard` | Visão geral e métricas |
-| `/rompimento` | Kanban de rompimentos |
-| `/troca-de-poste` | Troca de poste |
-| `/troca-de-etiqueta` | Troca de etiqueta |
-| `/otimizacao-de-rede` | Otimização de rede |
-| `/atendimento` | Atendimento |
-| `/correcao-de-sinal` | Correção de sinal |
-| `/manutencao-corretiva` | Manutenção corretiva |
-| `/certificacao-cemig` | Certificação CEMIG |
-| `/ordem-de-servico` | Visão de OS / dashboard / heatmap |
-| `/tarefas` | Tarefas gerais |
-| `/agenda` | Agenda operacional de técnicos |
-| `/buscar-caixa` | Busca de caixa (Nicon) |
-| `/correcao-de-dados` | Correção de dados |
-| `/mensagens` | Templates de notificação |
-| `/usuarios` | Usuários e permissões |
-| `/configuracoes` | Configurações |
-
-### Fluxo típico
-
-```
-Criar demanda (ex.: rompimento)
-        │
-        ▼
-Card no Kanban (status: Criada)
-        │  arraste / edição
-        ▼
-Notificação no chat da região
-        │
-        ▼
-Criar OS filha(s) + anexar fotos
-        │
-        ▼
-Comentário / tópico no chat + atualização no board
-        │
-        ▼
-Finalizar → reação / status concluído
-```
+**Plataforma**
+- Atualização quase em tempo real do board (long polling + broadcast via Reverb ou Pusher)
+- Autenticação por token (Laravel Sanctum) e permissões por usuário
+- Deploy local, em Docker ou em hospedagem compartilhada/VPS
 
 ---
 
-## Stack tecnológica
+## Stack
 
 | Camada | Tecnologia |
 |--------|------------|
-| Backend | **PHP 8.3** + **Laravel 13** |
-| API | REST + **Laravel Sanctum** (Bearer token) |
-| Frontend | **Blade** + JavaScript modular (`public/js/planner-*.js`) |
-| Build front | **Vite 8** + **Tailwind CSS 4** |
-| Banco | **MySQL** |
-| Tempo real | **Laravel Reverb** (local/VPS) ou **Pusher** (Hostinger compartilhada) |
-| Long polling | Endpoint próprio `/api/planner/changes/wait` |
+| Backend | PHP 8.3, Laravel 13 |
+| API | REST + Laravel Sanctum (Bearer token) |
+| Frontend | Blade + módulos JavaScript (`public/js`) |
+| Estilos / build | Tailwind CSS 4, Vite |
+| Banco de dados | MySQL 8 |
+| Tempo real | Laravel Reverb (VPS) ou Pusher (hospedagem compartilhada) + long polling |
+| Mapas | Leaflet |
 | Planilhas | PhpSpreadsheet |
-| Containers | Docker + nginx (PHP-FPM) |
+| Infra | Docker (PHP-FPM + nginx) |
 | Qualidade | PHPUnit, Laravel Pint |
-
-### Linguagens e formatos
-
-- **PHP** — API, services, comandos Artisan, migrations
-- **JavaScript** — Kanban, modais de OS, polling, realtime, anexos
-- **HTML / Blade** — páginas e layout
-- **CSS / Tailwind** — estilos
-- **SQL** — schema MySQL (migrations Laravel)
-- **JSON** — payloads de API e configs (ex.: `TELEGRAM_CHAT_IDS`)
-- **Bash / PowerShell** — scripts de deploy (`deploy/`)
 
 ---
 
@@ -148,358 +89,176 @@ Finalizar → reação / status concluído
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  Browser (Blade + public/js)                                 │
+│  Navegador (Blade + public/js)                               │
 │  Kanban · Agenda · OS · Anexos · Long polling                │
 └────────────────────────────┬─────────────────────────────────┘
                              │ Authorization: Bearer <token>
                              ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  Laravel API (/api/*) — auth:sanctum                         │
-│  Controllers → Services → Eloquent Models                    │
+│  Controllers → Services → Models (Eloquent)                  │
 └───────────────┬──────────────────────────────┬───────────────┘
                 │                              │
                 ▼                              ▼
-         MySQL (op_tasks,              Google Chat webhooks
-         usuario, tecnicos,            Nicon API + Chat
-         anexos, agenda…)              Telegram Bot API
-                                       GeoGrid
+         MySQL                          Google Chat (webhooks)
+         op_tasks, tecnicos,            Telegram Bot API
+         agenda, anexos…                Nicon API + Chat · GeoGrid
 ```
 
-### Entidade central: `OpTask`
+As regras de negócio ficam em `app/Services`; os controllers apenas validam e delegam.
+A entidade central é `OpTask`: toda demanda — tarefa pai ou OS filha — vive na mesma tabela, diferenciada por `categoria` e `parent_task_id`.
 
-| Campo relevante | Uso |
-|-----------------|-----|
-| `taskCode` | Código único (`GV-ROM-001`, `VA-OS-423`, …) |
-| `categoria` | Tipo da demanda |
-| `status` | Coluna do Kanban / estado da OS |
-| `regiao` | Roteia webhook e chat |
-| `parent_task_id` | Liga OS filha à tarefa pai |
-| `chat_thread_key` | Thread Google Chat |
-| `telegram_message_id` / `telegram_topic_id` | Post e discussão no Telegram |
-| `nicon_*` | IDs de mensagem/tópico no Nicon (quando migrado) |
+Detalhes de domínio, endpoints e banco em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
 ---
 
-## Integrações
+## Começando
 
-| Sistema | Função |
-|---------|--------|
-| **Google Chat** | Webhooks por região; thread por tarefa |
-| **Nicon** | API operacional + chat paralelo (tópicos/replies) |
-| **Telegram** | Canal + grupo de discussão (post pai + comentários/OS/anexos) |
-| **GeoGrid** | Consulta de caixas / inventário |
-| **Nominatim (OSM)** | Reverse geocoding de coordenadas |
-| **Pusher / Reverb** | Broadcast de atualizações entre usuários |
+### Pré-requisitos
 
-As notificações de chat passam por `GoogleChatService::enviarNotificacao()`, que dispara **Nicon** e **Telegram** em paralelo ao webhook do Google.
-
----
-
-## Pré-requisitos
-
-### Desenvolvimento local
-
-- PHP **8.3+** (extensões: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`, `zip`)
+- PHP 8.3+ com as extensões `pdo_mysql`, `mbstring`, `openssl`, `xml`, `bcmath`, `gd` e `zip`
 - Composer 2
-- Node.js **20+** e npm
+- Node.js 20+
 - MySQL 8 (ou MariaDB compatível)
-- Git
 
-### Docker (opcional)
-
-- Docker Engine + Docker Compose
-
----
-
-## Como rodar localmente
-
-### 1. Clonar o repositório
+### Instalação local
 
 ```bash
-git clone https://github.com/davyswtz/Planner-Tecom-v2.git
-cd Planner-Tecom-v2
-```
+git clone https://github.com/davyswtz/TelecomPlanner.git
+cd TelecomPlanner
 
-### 2. Instalar dependências PHP e Node
-
-```bash
 composer install
 npm install
-```
 
-### 3. Configurar o ambiente
-
-```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Edite o `.env` com o banco local:
-
-```env
-APP_NAME=Planner
-APP_URL=http://127.0.0.1:8000
-APP_LOCALE=pt_BR
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=planner
-DB_USERNAME=root
-DB_PASSWORD=sua_senha
-
-BROADCAST_CONNECTION=reverb
-QUEUE_CONNECTION=sync
-```
-
-> Em Windows, se webhooks/HTTPS falharem com cURL error 60, use `HTTP_VERIFY_SSL=false` no `.env` **somente em local**.
-
-### 4. Banco de dados
-
-Crie o database e rode as migrations:
+Configure o banco no `.env` (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) e rode as migrations:
 
 ```bash
-# MySQL
-mysql -u root -p -e "CREATE DATABASE planner CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-
 php artisan migrate
-# opcional: php artisan db:schema-check
 ```
 
-Se você tiver dump legado (`localhost.sql`), importe antes e depois rode `migrate` + `db:schema-check`.
-
-### 5. Assets front-end
-
-```bash
-# desenvolvimento (hot reload)
-npm run dev
-
-# ou build de produção
-npm run build
-```
-
-### 6. Subir a aplicação
-
-**Opção A — tudo junto (recomendado no dia a dia):**
+Suba tudo de uma vez (servidor, Reverb, fila, logs e Vite):
 
 ```bash
 composer run dev
 ```
 
-Isso sobe, em paralelo:
+Acesse **http://127.0.0.1:8000**.
 
-- `php artisan serve`
-- `php artisan reverb:start`
-- `php artisan queue:listen`
-- `php artisan pail` (logs)
-- `npm run dev` (Vite)
-
-**Opção B — manual:**
+### Com Docker
 
 ```bash
-php artisan serve
-# em outro terminal, se usar Reverb:
-php artisan reverb:start
+cp deploy/env/docker.env.example .env   # ajuste APP_KEY, DB_* e integrações
+docker compose up -d --build
 ```
 
-Acesse: [http://127.0.0.1:8000](http://127.0.0.1:8000)
-
-### 7. Login
-
-Use um usuário existente na tabela `usuario` (autenticação própria + Sanctum).  
-O token fica em `localStorage.planner_token` e as chamadas à API usam `Authorization: Bearer …`.
+A aplicação sobe em **http://localhost:8080** (`APP_PORT`).
 
 ---
 
-## Como rodar com Docker
+## Configuração
 
-Há um `docker-compose.yml` com **app (PHP-FPM)** + **nginx**.
+Todas as variáveis estão documentadas em [`.env.example`](.env.example). As integrações são opcionais e ficam desligadas por padrão.
 
-```bash
-cp deploy/env/docker.env.example .env
-# ajuste APP_KEY, DB_* e credenciais das APIs
-php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"  # gere APP_KEY se necessário
+| Grupo | Variáveis principais |
+|-------|----------------------|
+| Aplicação | `APP_KEY`, `APP_URL`, `PLANNER_PUBLIC_URL` |
+| Banco | `DB_*` |
+| Tempo real | `BROADCAST_CONNECTION` (`reverb`, `pusher` ou `log`), `REVERB_*`, `PUSHER_*` |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ENABLED`, `TELEGRAM_CHAT_IDS`, `TELEGRAM_DISCUSSION_CHAT_IDS` |
+| Nicon | `NICON_BASE_URL`, `NICON_EMAIL`, `NICON_PASSWORD`, `NICON_CHAT_ENABLED`, `NICON_CHAT_CONVERSAS` |
+| GeoGrid | `GEOGRID_BASE_URL`, `GEOGRID_USER`, `GEOGRID_PASSWORD` |
+| Técnicos | `TECNICO_ALIASES` |
 
-docker compose build
-docker compose up -d
+Os IDs de chat são definidos **por região**, em JSON:
+
+```env
+TELEGRAM_CHAT_IDS='{"Goval":-100…,"Vale do Aço":-100…,"Teste":-100…}'
 ```
 
-Por padrão a aplicação sobe em **http://localhost:8080** (`APP_PORT`).
+Os webhooks do Google Chat são cadastrados pela tela **Configurações**.
 
-O MySQL pode ser:
+### Dados operacionais
 
-- **Externo** (`DB_HOST=host.docker.internal`), ou
-- **No Docker** (se o compose/profile `with-db` estiver habilitado no seu ambiente)
+Dados específicos da operação **não ficam no repositório**:
 
-Volumes: `planner_storage` persiste `storage/app` (anexos).
+| Dado | Onde fica |
+|------|-----------|
+| Vínculo técnico ↔ IDs de Google Chat, Nicon e Telegram | `database/seeders/data/tecnicos.json` — modelo em [`tecnicos.example.json`](database/seeders/data/tecnicos.example.json). Importe com `php artisan db:seed --class=TecnicoIntegracoesSeeder` |
+| Base de CTOs para viabilidade | `public/json/*.json` |
 
 ---
 
-## Variáveis de ambiente
-
-Além do `.env.example`, use os modelos em `deploy/env/` conforme o destino.
-
-### Essenciais
-
-| Variável | Descrição |
-|----------|-----------|
-| `APP_KEY` | Chave Laravel (`php artisan key:generate`) |
-| `APP_URL` / `PLANNER_PUBLIC_URL` | URL pública (anexos no chat) |
-| `DB_*` | Conexão MySQL |
-| `BROADCAST_CONNECTION` | `reverb`, `pusher` ou `log` |
-
-### Nicon
-
-```env
-NICON_BASE_URL=https://nicon.seuprovedor.com.br
-NICON_EMAIL=
-NICON_PASSWORD=
-NICON_CHAT_ENABLED=true
-NICON_CHAT_CONVERSAS='{"Goval":4143,"Vale do Aço":4140,"Teste":4180}'
-```
-
-### GeoGrid
-
-```env
-GEOGRID_BASE_URL=
-GEOGRID_USER=
-GEOGRID_PASSWORD=
-GEOGRID_PASTA_CAIXAS=1713
-```
-
-### Telegram
-
-```env
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_CHAT_ENABLED=true
-TELEGRAM_CHAT_IDS='{"Goval":-100...,"Vale do Aço":-100...,"Teste":-100...}'
-TELEGRAM_DISCUSSION_CHAT_IDS='{"Goval":-100...,"Vale do Aço":-100...,"Teste":-100...}'
-```
-
-### Reverb (local)
-
-```env
-BROADCAST_CONNECTION=reverb
-REVERB_APP_ID=planner-local
-REVERB_APP_KEY=planner-local-key
-REVERB_APP_SECRET=planner-local-secret
-REVERB_HOST=localhost
-REVERB_PORT=8080
-REVERB_SCHEME=http
-```
-
----
-
-## Testes úteis (Telegram / Nicon)
-
-Com o `.env` configurado:
+## Testes
 
 ```bash
-# Telegram — mensagem simples no grupo Teste
+composer run test
+```
+
+Para testar as integrações de chat com o `.env` configurado (use sempre a região **Teste**):
+
+```bash
 php artisan telegram:testar-chat "olá" --regiao=Teste
-
-# Telegram — simula arraste de card (mesmo fluxo do board)
 php artisan telegram:testar-chat --simular-drag --regiao=Teste
-
-# Telegram — post pai + OS no tópico de discussão
-php artisan telegram:testar-chat --fluxo-thread --task=ID_DA_TAREFA_PAI --regiao=Teste
-
-# Telegram — anexo no tópico
-php artisan telegram:testar-chat --enviar-anexo=ID_ANEXO --task=ID_PAI
-# ou fluxo real de OS:
-php artisan telegram:testar-chat --enviar-anexo=ID_ANEXO --os=ID_DA_OS
-
-# Nicon
 php artisan nicon:testar-chat
 ```
 
-Logs: `storage/logs/laravel.log` (procure por `Telegram canal:` / `Nicon chat:`).
+Scripts de diagnóstico que consultam APIs reais (Nicon, GeoGrid) ficam em [`scripts/probes`](scripts/probes).
 
 ---
 
 ## Deploy
 
-### Hostinger (hospedagem compartilhada)
+| Destino | Guia |
+|---------|------|
+| Hostinger (compartilhada) — rápido | [`docs/INSTALACAO-RAPIDA-HOSTINGER.md`](docs/INSTALACAO-RAPIDA-HOSTINGER.md) |
+| Hostinger — detalhado | [`docs/DEPLOY-HOSTINGER.md`](docs/DEPLOY-HOSTINGER.md) |
+| Docker | `docker compose up -d --build` |
 
-Guia rápido: [`deploy/INSTALAR-HOSTINGER.md`](deploy/INSTALAR-HOSTINGER.md)  
-Detalhes: [`docs/DEPLOY-HOSTINGER.md`](docs/DEPLOY-HOSTINGER.md)
-
-Resumo:
-
-1. Gerar pacote: `.\deploy\build-hostinger-pack.ps1`
-2. Enviar `planner/` + conteúdo de `public_html/`
-3. Ajustar `.env` (`APP_URL`, `DB_PASSWORD`, Pusher se usar tempo real)
-4. No terminal do hPanel: `php artisan hostinger:setup`
-
-> Em compartilhado, use **`BROADCAST_CONNECTION=pusher`** (Reverb precisa de processo persistente / VPS).
-
-### Docker no servidor
-
-```bash
-docker compose build && docker compose up -d
-php artisan migrate --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-```
+Modelos de `.env` por ambiente em [`deploy/env/`](deploy/env/). Em hospedagem compartilhada use `BROADCAST_CONNECTION=pusher` ou `log`: o Reverb precisa de um processo persistente (VPS).
 
 ---
 
-## Estrutura do repositório
+## Estrutura do projeto
 
 ```
-Planner-Tecom-v2/
+TelecomPlanner/
 ├── app/
-│   ├── Console/Commands/     # telegram:*, nicon:*, hostinger:setup, db:schema-check…
-│   ├── Http/Controllers/Api/ # REST
-│   ├── Models/               # OpTask, anexos, técnicos, agenda…
-│   └── Services/             # Regras de negócio + Nicon/Telegram/GeoGrid
-├── config/                   # services.php (nicon, telegram, geogrid…)
-├── database/migrations/
-├── deploy/                   # scripts e .env de produção
-├── docs/                     # documentação estendida
-├── public/js/                # planner-kanban.js, planner-polling.js…
-├── resources/views/          # Blade por módulo
-├── routes/api.php | web.php
-├── docker-compose.yml
-└── Dockerfile
+│   ├── Console/Commands/      # telegram:*, nicon:*, hostinger:setup, db:schema-check
+│   ├── Http/Controllers/Api/  # Endpoints REST
+│   ├── Models/                # OpTask, Tecnico, AgendaOs, anexos…
+│   └── Services/              # Regras de negócio e integrações (Nicon, Telegram, GeoGrid)
+├── config/                    # services.php (integrações), planner.php (app)
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── deploy/                    # Pacote Hostinger, modelos de .env, nginx, supervisor
+├── docker/                    # Imagens PHP-FPM e nginx
+├── docs/                      # Arquitetura e guias de deploy
+├── public/js/                 # Kanban, modais de OS, polling, realtime
+├── resources/views/           # Páginas Blade por módulo
+├── routes/                    # api.php, web.php, channels.php
+├── scripts/                   # Utilitários e probes de integração
+└── tests/                     # Testes PHPUnit
 ```
 
 ---
 
-## Documentação adicional
+## Documentação
 
-| Arquivo | Conteúdo |
-|---------|----------|
-| [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md) | Arquitetura, regras de negócio e API |
+| Documento | Conteúdo |
+|-----------|----------|
+| [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Domínio, regras de negócio, API e banco |
 | [`docs/DEPLOY-HOSTINGER.md`](docs/DEPLOY-HOSTINGER.md) | Deploy detalhado na Hostinger |
-| [`deploy/INSTALAR-HOSTINGER.md`](deploy/INSTALAR-HOSTINGER.md) | Deploy rápido (ZIP → setup) |
-| [`deploy/env/*.env.example`](deploy/env/) | Modelos de `.env` por ambiente |
+| [`docs/INSTALACAO-RAPIDA-HOSTINGER.md`](docs/INSTALACAO-RAPIDA-HOSTINGER.md) | Deploy rápido (pacote ZIP + setup) |
 
 ---
 
-## Scripts Composer / NPM
+## Autor
 
-```bash
-composer run setup   # install + .env + key + migrate + npm build
-composer run dev     # serve + reverb + queue + pail + vite
-composer run test    # PHPUnit
-npm run dev          # Vite em modo desenvolvimento
-npm run build        # assets de produção
-```
+Desenvolvido por **Davy Andrade** — [@davyswtz](https://github.com/davyswtz)
 
----
-
-## Licença
-
-Projeto interno operacional (**Planner Telecom / Tecom**).  
-O esqueleto Laravel original é open-source sob a [licença MIT](https://opensource.org/licenses/MIT).
-
----
-
-## Contribuindo
-
-1. Crie uma branch a partir de `main`
-2. Mantenha regras de negócio nos **Services**
-3. Teste notificações no grupo **Teste** antes de produção
-4. Abra PR descrevendo o impacto operacional (Kanban, OS, chat, agenda)
-
-Dúvidas de domínio → consulte `docs/DOCUMENTACAO.md` e os services em `app/Services/`.
+Código publicado para fins de portfólio. Todos os direitos reservados.

@@ -37,4 +37,5 @@ docker-compose*.yml
 .dockerignore
 
 README.md
-deploy/INSTALAR-HOSTINGER.md
+docs
+scripts

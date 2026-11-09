@@ -59,7 +59,7 @@ $plannerDir = Join-Path $staging 'planner'
 $publicDir = Join-Path $staging 'public_html'
 New-Item -ItemType Directory -Force -Path $plannerDir, $publicDir | Out-Null
 
-$exclude = @('.git', 'node_modules', 'dist', '.cursor', 'tests', 'docker', '.env', '.env.local', 'serve.ps1')
+$exclude = @('.git', 'node_modules', 'dist', '.cursor', 'tests', 'scripts', 'docs', 'docker', '.env', '.env.local')
 
 Get-ChildItem $root -Force | Where-Object { $_.Name -notin $exclude } | ForEach-Object {
     Copy-Item $_.FullName (Join-Path $plannerDir $_.Name) -Recurse -Force
@@ -96,7 +96,7 @@ PLANNER — PACOTE HOSTINGER
 
 5. Se erro 500: chmod -R ug+rwx storage bootstrap/cache
 
-Detalhes: deploy/INSTALAR-HOSTINGER.md
+Detalhes: docs/INSTALACAO-RAPIDA-HOSTINGER.md
 '@
 Set-Content (Join-Path $staging 'LEIA-ME.txt') $readme -Encoding UTF8
 

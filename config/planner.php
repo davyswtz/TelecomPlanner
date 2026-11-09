@@ -48,4 +48,10 @@ return [
         'version' => env('PLANNER_TUTORIAL_VERSION', '20260703'),
     ],
 
+    /*
+    | Apelidos de técnicos vindos do sistema antigo → nome cadastrado em `tecnicos`.
+    | Ex.: TECNICO_ALIASES='{"nome completo":"Apelido"}'
+    */
+    'tecnico_aliases' => json_decode(env('TECNICO_ALIASES', '{}'), true) ?: [],
+
 ];

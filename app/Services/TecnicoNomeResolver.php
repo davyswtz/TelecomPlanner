@@ -7,14 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 class TecnicoNomeResolver
 {
-    /**
-     * Aliases confirmados do sistema antigo → nome canônico em `tecnicos`.
-     *
-     * @var array<string, string>
-     */
-    private const ALIASES_PARA_CANONICO = [
-            ];
-
     /** @var array<string, array{nome: string, regiao: string}> */
     private array $indicePorChave = [];
 
@@ -111,9 +103,9 @@ class TecnicoNomeResolver
 
     private function aplicarAliasesConfirmados(): void
     {
-        foreach (self::ALIASES_PARA_CANONICO as $alias => $canonicoNome) {
-            $chaveAlias = $this->chave($alias);
-            $chaveCanonico = $this->chave($canonicoNome);
+        foreach ((array) config('planner.tecnico_aliases', []) as $alias => $canonicoNome) {
+            $chaveAlias = $this->chave((string) $alias);
+            $chaveCanonico = $this->chave((string) $canonicoNome);
             if ($chaveAlias === '' || ! isset($this->indicePorChave[$chaveCanonico])) {
                 continue;
             }

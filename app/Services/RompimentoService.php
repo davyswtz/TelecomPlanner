@@ -101,7 +101,7 @@ class RompimentoService
 
         return Cache::remember($cacheKey, now()->addDays(7), function () use ($lat, $lng) {
             $response = Http::withHeaders([
-                'User-Agent' => 'Planner-Tecom/1.0 (contato@seudominio.com.br)',
+                'User-Agent' => 'TelecomPlanner/1.0 ('.config('services.nominatim.contato', config('mail.from.address')).')',
                 'Accept-Language' => 'pt-BR',
             ])->timeout(15)->get('https://nominatim.openstreetmap.org/reverse', [
                 'lat' => $lat,

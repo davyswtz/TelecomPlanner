@@ -2,12 +2,12 @@
 
 /**
  * Teste manual: OS vinculada à tarefa pai + exclusão real no banco.
- * Uso: php tests/manual_os_flow_test.php
+ * Uso: php scripts/probes/os_flow.php
  */
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../../vendor/autoload.php';
 
-$app = require __DIR__ . '/../bootstrap/app.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
 use App\Models\OpTask;

@@ -26,6 +26,11 @@ deploy/env/*.local
 deploy/env/*-secrets.*
 deploy/env/planner.env
 
+# Dados operacionais (ficam só no servidor / na máquina de quem faz deploy)
+/public/json/*.json
+/database/seeders/data/*.json
+!/database/seeders/data/*.example.json
+
 # Docker sensível
 docker/mysql/init.sql
 
