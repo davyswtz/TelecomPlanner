@@ -3,7 +3,7 @@
 Sistema de gestão operacional para equipes de campo de telecom: kanban por tipo de
 demanda, ordens de serviço, agenda de técnicos e notificações no chat.
 
-**[Abrir a demonstração](https://davyswtz.github.io/telecomplanner-portfolio/)** (login `demo` / `demo123`)
+**[Abrir a demonstração](https://telecomplanner-davy.netlify.app/)** (login `demo` / `demo123`)
 
 A demo roda inteira no navegador, com dados fictícios. Nada é enviado a um servidor.
 
@@ -70,8 +70,7 @@ composer run test
 ## Demo estática
 
 A pasta [`demo/`](demo/) tem as mesmas telas do sistema, com a API respondida no
-navegador. Cada push nela publica no GitHub Pages (em *Settings → Pages*, escolha
-**GitHub Actions** como origem).
+navegador. Está publicada em https://telecomplanner-davy.netlify.app/.
 
 ## Autor
 
