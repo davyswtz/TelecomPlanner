@@ -1,7 +1,4 @@
-/**
- * Planner Telecom — tempo real via Laravel Echo.
- * Suporta Reverb (VPS Hostinger) e Pusher (hospedagem compartilhada).
- */
+/** Tempo real com Laravel Echo (Reverb ou Pusher). */
 (function () {
   const config = window.PLANNER_REALTIME;
   if (!config?.enabled) return;

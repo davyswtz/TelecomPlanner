@@ -2,9 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * O projeto usa a tabela `usuario` (schema Hostinger), não `users` do Laravel.
- */
+/** Usa a tabela `usuario` no lugar de `users`. */
 return new class extends Migration
 {
     public function up(): void

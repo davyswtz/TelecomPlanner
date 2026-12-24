@@ -1,6 +1,4 @@
-/**
- * Tempo real sem WebSocket e sem limites externos (long polling no seu servidor).
- */
+/** Tempo real por long polling. */
 (function () {
   const config = window.PLANNER_POLLING;
   if (!config?.enabled) return;

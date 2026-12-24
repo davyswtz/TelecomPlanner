@@ -50,7 +50,7 @@ class HostingerSetupCommand extends Command
         }
 
         if (str_contains(config('app.url'), 'seudominio')) {
-            $this->error('Ajuste APP_URL no .env para a URL real do subdomínio (ex.: https://planner.tecom.com.br).');
+            $this->error('Ajuste APP_URL no .env para a URL real do subdomínio (ex.: https://planner.exemplo.com.br).');
 
             return self::FAILURE;
         }

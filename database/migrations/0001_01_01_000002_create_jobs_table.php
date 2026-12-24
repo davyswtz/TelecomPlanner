@@ -2,9 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Fila síncrona (.env QUEUE_CONNECTION=sync). Não usa tabelas jobs/job_batches/failed_jobs.
- */
+/** Sem tabela: a fila é síncrona. */
 return new class extends Migration
 {
     public function up(): void

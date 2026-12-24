@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Agenda — Planner Telecom')
+@section('title', 'Agenda — TelecomPlanner')
 @section('page-title', 'Agenda Operacional')
 @section('hide-topbar-btn')
 @endsection
@@ -117,7 +117,7 @@
 <div class="agenda-controls-shell">
 <div class="agenda-toolbar">
   <div class="agenda-field"><label>Visualização</label><select id="agenda-visao"><option value="diaria">Diária</option><option value="semanal">Semanal</option></select></div>
-  <div class="agenda-field"><label>Região</label><select id="agenda-regiao"><option>Vale do Aço</option><option value="Goval">Governador Valadares</option></select></div>
+  <div class="agenda-field"><label>Região</label><select id="agenda-regiao"><option>Norte</option><option value="Centro">Cidade Centro</option></select></div>
   <div class="agenda-field" id="agenda-tecnico-wrap"><label>Técnico</label><select id="agenda-tecnico"><option value="">Todos os técnicos</option></select></div>
   <div class="agenda-date-row">
     <button class="agenda-btn" id="agenda-anterior" title="Período anterior" type="button"><i class="ti ti-chevron-left"></i></button>
@@ -176,12 +176,12 @@
   const pendentesList=document.getElementById('agenda-pendentes-list'),pendentesCount=document.getElementById('agenda-pendentes-count');
   const pendentesBusca=document.getElementById('agenda-pendentes-busca'),pendentesOrdem=document.getElementById('agenda-pendentes-ordem');
   const token=()=>localStorage.getItem('planner_token'); let payload=null,slotProgramacao=null,buscaTimer=null,pendentesBuscaTimer=null;
-  const chaveFiltros='planner_agenda_filtros';let filtrosSalvos={};try{filtrosSalvos=JSON.parse(localStorage.getItem(chaveFiltros)||'{}')||{}}catch{filtrosSalvos={}}if(['diaria','semanal'].includes(filtrosSalvos.visao))visaoEl.value=filtrosSalvos.visao;if(['Vale do Aço','Goval'].includes(filtrosSalvos.regiao))regiaoEl.value=filtrosSalvos.regiao;if(/^\d{4}-\d{2}-\d{2}$/.test(filtrosSalvos.data||''))dataEl.value=filtrosSalvos.data;if(['recentes','antigas'].includes(filtrosSalvos.pendentes_ordem))pendentesOrdem.value=filtrosSalvos.pendentes_ordem;let tecnicoPreferido=String(filtrosSalvos.tecnico_id||'');
+  const chaveFiltros='planner_agenda_filtros';let filtrosSalvos={};try{filtrosSalvos=JSON.parse(localStorage.getItem(chaveFiltros)||'{}')||{}}catch{filtrosSalvos={}}if(['diaria','semanal'].includes(filtrosSalvos.visao))visaoEl.value=filtrosSalvos.visao;if(['Norte','Centro'].includes(filtrosSalvos.regiao))regiaoEl.value=filtrosSalvos.regiao;dataEl.value=/^\d{4}-\d{2}-\d{2}$/.test(filtrosSalvos.data||'')?filtrosSalvos.data:new Date().toLocaleDateString('en-CA');if(['recentes','antigas'].includes(filtrosSalvos.pendentes_ordem))pendentesOrdem.value=filtrosSalvos.pendentes_ordem;let tecnicoPreferido=String(filtrosSalvos.tecnico_id||'');
   const api=async(url,options={})=>{const r=await fetch('/api/'+url,{...options,headers:{Authorization:'Bearer '+token(),Accept:'application/json','Content-Type':'application/json',...(options.headers||{})}});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.message||'Não foi possível atualizar a agenda.');return body};
   function salvarFiltros(){localStorage.setItem(chaveFiltros,JSON.stringify({visao:visaoEl.value,regiao:regiaoEl.value,data:dataEl.value,tecnico_id:tecnicoPreferido||null,pendentes_ordem:pendentesOrdem.value}))}
   const escaparHtml=valor=>String(valor??'').replace(/[&<>"']/g,caractere=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[caractere]));
   const minutos=t=>{const [h,m]=t.slice(0,5).split(':').map(Number);return h*60+m};
-  const localDate=s=>new Date(s+'T12:00:00'); const iso=d=>d.toISOString().slice(0,10);
+  const localDate=s=>new Date(s+'T12:00:00'); const iso=d=>d.toLocaleDateString('en-CA');
   const rotuloMotivo=motivo=>({ferias:'Férias',atestado:'Atestado',folga:'Folga',outro:'Indisponível'}[motivo]||'Indisponível');
   function indisponibilidadeEm(tecnicoId,data){const tecnico=(payload.tecnicos_regiao||[]).find(t=>Number(t.id)===Number(tecnicoId));return tecnico?.indisponibilidades?.find(periodo=>periodo.data_inicio.slice(0,10)<=data&&periodo.data_fim.slice(0,10)>=data)||null}
   function colunas(){if(visaoEl.value==='diaria')return payload.tecnicos.map(t=>({titulo:t.nome,sub:'',tecnico:t.id,data:payload.data,ausencia:indisponibilidadeEm(t.id,payload.data)}));const ini=localDate(payload.inicio_semana);return Array.from({length:7},(_,i)=>{const d=new Date(ini);d.setDate(d.getDate()+i);const data=iso(d);return{titulo:d.toLocaleDateString('pt-BR',{weekday:'short'}),sub:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),tecnico:payload.tecnicoId,data,ausencia:indisponibilidadeEm(payload.tecnicoId,data)}})}

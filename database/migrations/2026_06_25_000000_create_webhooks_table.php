@@ -10,9 +10,9 @@ return new class extends Migration
 {
     private array $regioes = [
         'PADRAO' => 'Padrão',
-        'GOVAL' => 'Governador Valadares',
-        'VALE_DO_ACO' => 'Vale do Aço',
-        'CARATINGA' => 'Caratinga',
+        'CENTRO' => 'Cidade Centro',
+        'NORTE' => 'Norte',
+        'SUL' => 'Sul',
         'TESTE' => 'Teste',
     ];
 

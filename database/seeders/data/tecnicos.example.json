@@ -1,10 +1,10 @@
 [
     {
         "nome": "Técnico Exemplo",
-        "regiao": "Goval",
+        "regiao": "Centro",
         "google_chat_id": "100000000000000000000",
-        "nicon_user_id": 1000,
-        "nicon_mention_name": "TECNICO EXEMPLO",
+        "erp_user_id": 1000,
+        "erp_mention_name": "TECNICO EXEMPLO",
         "telegram_user_id": 1000000000
     }
 ]

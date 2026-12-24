@@ -17,7 +17,7 @@ class TelegramTestarChat extends Command
         {--reply= : message_id da mensagem pai para comentar}
         {--mencionar= : Telegram user_id para testar menção no comentário}
         {--username= : Telegram @username (preferível para notificar)}
-        {--simular-drag : Simula notificação de arraste (mesmo fluxo Google/Nicon)}
+        {--simular-drag : Simula notificação de arraste (mesmo fluxo Google/Erp)}
         {--fluxo-thread : Post no canal + comentário de OS (reply na discussão)}
         {--fluxo-topico : Alias de --fluxo-thread (legado)}
         {--enviar-anexo= : ID do op_task_anexos para testar envio de imagem}
@@ -48,7 +48,7 @@ class TelegramTestarChat extends Command
             return $this->simularDrag($telegramChat, $googleChat);
         }
 
-        $mensagem = (string) ($this->argument('mensagem') ?? 'Planner Tecom — teste Telegram');
+        $mensagem = (string) ($this->argument('mensagem') ?? 'TelecomPlanner — teste Telegram');
         $chatOpt = $this->option('chat');
         $regiao = (string) $this->option('regiao');
 
@@ -111,7 +111,7 @@ class TelegramTestarChat extends Command
         }
 
         $this->info('1) Post pai no canal...');
-        $pai = $telegram->enviarMensagem($channelId, '<b>TESTE MENÇÃO</b> — Planner Tecom');
+        $pai = $telegram->enviarMensagem($channelId, '<b>TESTE MENÇÃO</b> — TelecomPlanner');
         $channelMsgId = (int) ($pai['message_id'] ?? 0);
         $this->line("   channel message_id={$channelMsgId}");
 
@@ -124,7 +124,7 @@ class TelegramTestarChat extends Command
         }
         $this->line("   discussion message_id={$discMsgId}");
 
-        // Forma que notifica: @username quando existir; senão tg://user?id=
+        // Prefere @username; senão tg://user?id=.
         $mencao = TelegramBotService::formatarMencao($userId, 'Usuário', $username !== '' ? $username : null);
         $texto = implode("\n", [
             '🔔 <b>Teste de menção</b>',
@@ -218,7 +218,7 @@ class TelegramTestarChat extends Command
             return self::FAILURE;
         }
 
-        $binario = app(\App\Services\OpTaskAnexoService::class)->binarioParaNicon($anexo);
+        $binario = app(\App\Services\OpTaskAnexoService::class)->binarioParaErp($anexo);
         if ($binario === null) {
             $this->error('Anexo sem conteúdo binário válido.');
 
@@ -227,7 +227,7 @@ class TelegramTestarChat extends Command
 
         $mensagem = [
             'text' => "📎 *Teste de anexo no comentário do canal*\nArquivo: {$binario['nome_arquivo']}",
-            'nicon_anexos' => [$binario],
+            'erp_anexos' => [$binario],
             'regiao' => $pai->regiao,
         ];
 
@@ -340,8 +340,8 @@ class TelegramTestarChat extends Command
         $regiaoPai = trim((string) ($pai->regiao ?? '')) ?: 'Teste';
         $channelCfg = config('services.telegram.chat_ids', []);
         $discussionCfg = config('services.telegram.discussion_chat_ids', []);
-        $channelShow = $channelCfg[$regiaoPai] ?? $channelCfg['Goval'] ?? $channelCfg['Teste'] ?? null;
-        $discussionShow = $discussionCfg[$regiaoPai] ?? $discussionCfg['Goval'] ?? $discussionCfg['Teste'] ?? null;
+        $channelShow = $channelCfg[$regiaoPai] ?? $channelCfg['Centro'] ?? $channelCfg['Teste'] ?? null;
+        $discussionShow = $discussionCfg[$regiaoPai] ?? $discussionCfg['Centro'] ?? $discussionCfg['Teste'] ?? null;
 
         $this->info('1) Tarefa pai → post no CANAL...');
         $this->line("   pai #{$pai->id} — {$pai->titulo}");
@@ -421,7 +421,6 @@ class TelegramTestarChat extends Command
                 return $googleChat->montarMensagemOsEmAndamento($payload);
             }
         } catch (\Throwable) {
-            // fallback abaixo
         }
 
         return [

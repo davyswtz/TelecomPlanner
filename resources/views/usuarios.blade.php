@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Usuários — Planner Telecom')
+@section('title', 'Usuários — TelecomPlanner')
 @section('page-title', 'Usuários')
 @section('btn-label', 'Novo usuário')
 
@@ -176,8 +176,8 @@
       <label class="usuario-label" for="usuario-regiao">Região</label>
       <select id="usuario-regiao" class="usuario-select">
         <option value="">Selecione a região</option>
-        <option value="Governador Valadares">Governador Valadares</option>
-        <option value="Vale do Aço">Vale do Aço</option>
+        <option value="Cidade Centro">Cidade Centro</option>
+        <option value="Norte">Norte</option>
       </select>
       <span class="usuario-help">A região será vinculada ao cadastro do técnico.</span>
     </div>

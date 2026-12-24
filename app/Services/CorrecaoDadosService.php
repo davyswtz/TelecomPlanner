@@ -347,7 +347,7 @@ class CorrecaoDadosService
             'otimizacao-rede' => 'Otimização de rede',
             'atendimento-cliente' => 'Atendimento',
             'manutencao-corretiva' => 'Manutenção',
-            'certificacao-cemig' => 'Certificação',
+            'certificacao-postes' => 'Certificação',
             'correcao-atenuacao' => 'Correção de sinal',
         ];
     }

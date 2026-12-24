@@ -31,7 +31,7 @@ class AgendaOsModelTest extends TestCase
 
         $tecnico = Tecnico::create([
             'nome' => 'Eduardo',
-            'regiao' => 'Vale do Aço',
+            'regiao' => 'Norte',
         ]);
 
         $programacao = AgendaOs::create([

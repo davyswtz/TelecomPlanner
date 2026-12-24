@@ -24,10 +24,10 @@ class AgendaControllerTest extends TestCase
 
     public function test_lista_agenda_por_data_e_regiao(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-20', '09:00', '10:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-20', '09:00', '10:00');
         Sanctum::actingAs(new User(['username' => 'teste']));
 
-        $this->getJson('/api/agenda?data=2026-07-20&regiao=Vale%20do%20A%C3%A7o&visao=diaria')
+        $this->getJson('/api/agenda?data=2026-07-20&regiao=Norte&visao=diaria')
             ->assertOk()
             ->assertJsonFragment(['id' => $agenda->id])
             ->assertJsonFragment(['nome' => $tecnico->nome]);
@@ -35,8 +35,8 @@ class AgendaControllerTest extends TestCase
 
     public function test_impede_movimento_que_causa_conflito(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-20', '09:00', '10:00');
-        $this->criarAgenda('Vale do Aço', '2026-07-20', '10:00', '11:00', $tecnico);
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-20', '09:00', '10:00');
+        $this->criarAgenda('Norte', '2026-07-20', '10:00', '11:00', $tecnico);
         Sanctum::actingAs(new User(['username' => 'teste']));
 
         $this->putJson("/api/agenda/{$agenda->id}/mover", [
@@ -48,7 +48,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_programa_uma_os_disponivel(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-20', '09:00', '10:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-20', '09:00', '10:00');
         $os = $agenda->osTecnico;
         $agenda->delete();
         Sanctum::actingAs(new User(['username' => 'teste']));
@@ -69,7 +69,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_nao_programa_a_mesma_os_duas_vezes(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-20', '09:00', '10:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-20', '09:00', '10:00');
         Sanctum::actingAs(new User(['username' => 'teste']));
 
         $this->postJson('/api/agenda', [
@@ -83,8 +83,8 @@ class AgendaControllerTest extends TestCase
 
     public function test_mover_card_reatribui_a_tarefa_filha_e_a_contagem(): void
     {
-        [$agenda, $tecnicoAntigo] = $this->criarAgenda('Vale do Aço', '2026-07-20', '09:00', '10:00');
-        $tecnicoNovo = Tecnico::create(['nome' => 'Carlos', 'regiao' => 'Vale do Aço']);
+        [$agenda, $tecnicoAntigo] = $this->criarAgenda('Norte', '2026-07-20', '09:00', '10:00');
+        $tecnicoNovo = Tecnico::create(['nome' => 'Carlos', 'regiao' => 'Norte']);
         $taskId = $agenda->osTecnico->task_id;
         Sanctum::actingAs(new User(['username' => 'teste']));
 
@@ -119,7 +119,7 @@ class AgendaControllerTest extends TestCase
     public function test_programacao_automatica_procura_proximo_horario_livre(): void
     {
         [$os, $tecnico] = $this->criarOsPendente('Tecnico Conflito');
-        $this->criarAgenda('Vale do Aço', '2026-07-21', '11:00', '12:00', $tecnico);
+        $this->criarAgenda('Norte', '2026-07-21', '11:00', '12:00', $tecnico);
 
         $agenda = app(AgendaService::class)->programarAutomaticamente(
             $os,
@@ -134,7 +134,7 @@ class AgendaControllerTest extends TestCase
     public function test_os_com_dois_tecnicos_programa_um_card_para_cada_responsavel(): void
     {
         [$os] = $this->criarOsPendente('Tecnico Um');
-        Tecnico::create(['nome' => 'Tecnico Dois', 'regiao' => 'Vale do Aço']);
+        Tecnico::create(['nome' => 'Tecnico Dois', 'regiao' => 'Norte']);
         $os = app(OpTaskService::class)->updateOpTask($os, [
             'responsavel' => 'Tecnico Um, Tecnico Dois',
         ]);
@@ -155,8 +155,8 @@ class AgendaControllerTest extends TestCase
     public function test_mover_um_dos_dois_cards_preserva_a_contagem_e_sincroniza_o_horario(): void
     {
         [$os] = $this->criarOsPendente('Tecnico Um');
-        Tecnico::create(['nome' => 'Tecnico Dois', 'regiao' => 'Vale do Aço']);
-        $novoTecnico = Tecnico::create(['nome' => 'Tecnico Tres', 'regiao' => 'Vale do Aço']);
+        Tecnico::create(['nome' => 'Tecnico Dois', 'regiao' => 'Norte']);
+        $novoTecnico = Tecnico::create(['nome' => 'Tecnico Tres', 'regiao' => 'Norte']);
         $os = app(OpTaskService::class)->updateOpTask($os, [
             'responsavel' => 'Tecnico Um, Tecnico Dois',
         ]);
@@ -192,7 +192,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_criar_tarefa_filha_dispara_programacao_automatica(): void
     {
-        Tecnico::create(['nome' => 'Tecnico Integracao', 'regiao' => 'Vale do Aço']);
+        Tecnico::create(['nome' => 'Tecnico Integracao', 'regiao' => 'Norte']);
         $parentId = DB::table('op_tasks')->insertGetId([
             'taskCode' => 'VL-ROM-900',
             'titulo' => 'Rompimento de integração',
@@ -206,7 +206,7 @@ class AgendaControllerTest extends TestCase
                 'titulo' => 'OS criada pelo fluxo real',
                 'responsavel' => 'Tecnico Integracao',
                 'categoria' => 'ordem-servico',
-                'regiao' => 'Vale do Aço',
+                'regiao' => 'Norte',
                 'parent_task_id' => $parentId,
             ]);
         } finally {
@@ -223,7 +223,7 @@ class AgendaControllerTest extends TestCase
             'taskCode' => 'VL-ROM-002',
             'titulo' => 'Rompimento sem técnico',
             'responsavel' => '',
-            'regiao' => 'Vale do Aço',
+            'regiao' => 'Norte',
             'categoria' => 'rompimentos',
         ]);
         $taskId = DB::table('op_tasks')->insertGetId([
@@ -238,26 +238,26 @@ class AgendaControllerTest extends TestCase
         app(OsTecnicoService::class)->sincronizarParaOs($os);
         $espelho = OsTecnico::query()->where('task_id', $os->id)->sole();
         $this->assertSame('', $espelho->tecnico_nome);
-        $this->assertSame('Vale do Aço', $espelho->regiao);
+        $this->assertSame('Norte', $espelho->regiao);
         Sanctum::actingAs(new User(['username' => 'teste']));
 
-        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Vale%20do%20A%C3%A7o')
+        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Norte')
             ->assertOk()
             ->assertJsonFragment(['task_code' => 'XX-OS-006']);
 
-        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Vale%20do%20A%C3%A7o&busca=PENDURADA')
+        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Norte&busca=PENDURADA')
             ->assertOk()
             ->assertJsonFragment(['task_code' => 'XX-OS-006']);
 
-        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Vale%20do%20A%C3%A7o&busca=inexistente-xyz')
+        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Norte&busca=inexistente-xyz')
             ->assertOk()
             ->assertJsonCount(0, 'ordens');
 
-        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Vale%20do%20A%C3%A7o&ordem=antigas')
+        $this->getJson('/api/agenda-ordens-disponiveis?regiao=Norte&ordem=antigas')
             ->assertOk()
             ->assertJsonFragment(['task_code' => 'XX-OS-006']);
 
-        $tecnico = Tecnico::create(['nome' => 'Carlos Agenda', 'regiao' => 'Vale do Aço']);
+        $tecnico = Tecnico::create(['nome' => 'Carlos Agenda', 'regiao' => 'Norte']);
         $this->postJson('/api/agenda', [
             'os_tecnico_id' => $espelho->id,
             'tecnico_id' => $tecnico->id,
@@ -272,9 +272,9 @@ class AgendaControllerTest extends TestCase
 
     public function test_editar_tecnico_na_tarefa_filha_move_a_os_na_agenda(): void
     {
-        [$agenda] = $this->criarAgenda('Vale do Aço', '2026-07-23', '14:00', '15:00');
+        [$agenda] = $this->criarAgenda('Norte', '2026-07-23', '14:00', '15:00');
         $os = $agenda->osTecnico->task;
-        $novoTecnico = Tecnico::create(['nome' => 'Outro técnico', 'regiao' => 'Vale do Aço']);
+        $novoTecnico = Tecnico::create(['nome' => 'Outro técnico', 'regiao' => 'Norte']);
         $os->update(['categoria' => 'ordem-servico']);
 
         app(OpTaskService::class)->updateOpTask($os->fresh(), [
@@ -302,9 +302,9 @@ class AgendaControllerTest extends TestCase
 
     public function test_conflito_impede_troca_na_tarefa_filha_e_desfaz_a_edicao(): void
     {
-        [$agenda, $tecnicoAtual] = $this->criarAgenda('Vale do Aço', '2026-07-23', '14:00', '15:00');
-        $novoTecnico = Tecnico::create(['nome' => 'Técnico ocupado', 'regiao' => 'Vale do Aço']);
-        $this->criarAgenda('Vale do Aço', '2026-07-23', '14:00', '15:00', $novoTecnico);
+        [$agenda, $tecnicoAtual] = $this->criarAgenda('Norte', '2026-07-23', '14:00', '15:00');
+        $novoTecnico = Tecnico::create(['nome' => 'Técnico ocupado', 'regiao' => 'Norte']);
+        $this->criarAgenda('Norte', '2026-07-23', '14:00', '15:00', $novoTecnico);
         $os = $agenda->osTecnico->task;
         $os->update(['categoria' => 'ordem-servico']);
 
@@ -332,7 +332,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_impede_programar_dois_espelhos_da_mesma_tarefa(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-23', '14:00', '15:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-23', '14:00', '15:00');
         $outroEspelho = OsTecnico::create([
             'task_id' => $agenda->osTecnico->task_id,
             'tecnico_nome' => 'Outro técnico',
@@ -355,18 +355,18 @@ class AgendaControllerTest extends TestCase
 
     public function test_lista_apenas_tecnicos_com_usuario_cadastrado(): void
     {
-        $this->criarTecnicoCadastrado('Tec Goval', 'Goval');
-        $this->criarTecnicoCadastrado('Tec GV', 'Governador Valadares');
-        $this->criarTecnicoCadastrado('Tec Vale', 'Vale do Aço');
-        Tecnico::create(['nome' => 'Orfao Sem User', 'regiao' => 'Goval']); // sem username / usuario
+        $this->criarTecnicoCadastrado('Tec Centro', 'Centro');
+        $this->criarTecnicoCadastrado('Tec Centro', 'Cidade Centro');
+        $this->criarTecnicoCadastrado('Tec Vale', 'Norte');
+        Tecnico::create(['nome' => 'Orfao Sem User', 'regiao' => 'Centro']); // sem username / usuario
         Sanctum::actingAs(new User(['username' => 'teste']));
 
-        $resposta = $this->getJson('/api/agenda?data=2026-07-27&regiao=Goval&visao=diaria')
+        $resposta = $this->getJson('/api/agenda?data=2026-07-27&regiao=Centro&visao=diaria')
             ->assertOk();
 
         $nomes = collect($resposta->json('tecnicos'))->pluck('nome');
-        $this->assertContains('Tec Goval', $nomes);
-        $this->assertContains('Tec GV', $nomes);
+        $this->assertContains('Tec Centro', $nomes);
+        $this->assertContains('Tec Centro', $nomes);
         $this->assertNotContains('Tec Vale', $nomes);
         $this->assertNotContains('Orfao Sem User', $nomes);
         $this->assertEqualsCanonicalizing(
@@ -377,7 +377,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_tecnico_indisponivel_aparece_bloqueado_na_visao_diaria(): void
     {
-        $tecnico = $this->criarTecnicoCadastrado('Técnico de férias', 'Vale do Aço');
+        $tecnico = $this->criarTecnicoCadastrado('Técnico de férias', 'Norte');
         TecnicoIndisponibilidade::create([
             'tecnico_id' => $tecnico->id,
             'motivo' => 'ferias',
@@ -386,7 +386,7 @@ class AgendaControllerTest extends TestCase
         ]);
         Sanctum::actingAs(new User(['username' => 'teste']));
 
-        $resposta = $this->getJson('/api/agenda?data=2026-07-24&regiao=Vale%20do%20A%C3%A7o&visao=diaria')
+        $resposta = $this->getJson('/api/agenda?data=2026-07-24&regiao=Norte&visao=diaria')
             ->assertOk();
 
         $tecnicoNoPainel = collect($resposta->json('tecnicos'))->firstWhere('nome', 'Técnico de férias');
@@ -396,7 +396,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_tecnico_indisponivel_com_agenda_continua_visivel_para_reorganizacao(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-24', '09:00', '10:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-24', '09:00', '10:00');
         TecnicoIndisponibilidade::create([
             'tecnico_id' => $tecnico->id,
             'motivo' => 'atestado',
@@ -405,7 +405,7 @@ class AgendaControllerTest extends TestCase
         ]);
         Sanctum::actingAs(new User(['username' => 'teste']));
 
-        $this->getJson('/api/agenda?data=2026-07-24&regiao=Vale%20do%20A%C3%A7o&visao=diaria')
+        $this->getJson('/api/agenda?data=2026-07-24&regiao=Norte&visao=diaria')
             ->assertOk()
             ->assertJsonFragment(['id' => $agenda->id])
             ->assertJsonFragment(['nome' => $tecnico->nome]);
@@ -413,7 +413,7 @@ class AgendaControllerTest extends TestCase
 
     public function test_nao_permite_novo_agendamento_para_tecnico_indisponivel(): void
     {
-        [$agenda, $tecnico] = $this->criarAgenda('Vale do Aço', '2026-07-23', '09:00', '10:00');
+        [$agenda, $tecnico] = $this->criarAgenda('Norte', '2026-07-23', '09:00', '10:00');
         $os = $agenda->osTecnico;
         $agenda->delete();
         TecnicoIndisponibilidade::create([
@@ -471,7 +471,7 @@ class AgendaControllerTest extends TestCase
 
     private function criarOsPendente(string $nomeTecnico): array
     {
-        $tecnico = $this->criarTecnicoCadastrado($nomeTecnico, 'Vale do Aço');
+        $tecnico = $this->criarTecnicoCadastrado($nomeTecnico, 'Norte');
         $taskId = DB::table('op_tasks')->insertGetId([
             'taskCode' => 'VL-OS-'.random_int(1000, 9999),
             'titulo' => 'OS automática',
@@ -484,7 +484,7 @@ class AgendaControllerTest extends TestCase
             'tecnico_nome' => $nomeTecnico,
             'task_code' => $os->taskCode,
             'titulo' => $os->titulo,
-            'regiao' => 'Vale do Aço',
+            'regiao' => 'Norte',
         ]);
 
         return [$os, $tecnico];

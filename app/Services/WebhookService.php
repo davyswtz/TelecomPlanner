@@ -14,11 +14,11 @@ class WebhookService
 
     /** @var array<string, string> */
     private array $regiaoParaCodigo = [
-        'goval' => 'GOVAL',
-        'governador valadares' => 'GOVAL',
-        'vale do aço' => 'VALE_DO_ACO',
-        'vale do aco' => 'VALE_DO_ACO',
-        'caratinga' => 'VALE_DO_ACO', // Caratinga passou a integrar Vale do Aço
+        'centro' => 'CENTRO',
+        'cidade centro' => 'CENTRO',
+        'norte' => 'NORTE',
+        'norte' => 'NORTE',
+        'sul' => 'NORTE', // Sul passou a integrar Norte
         'teste' => 'TESTE',
         'backup' => 'TESTE',
     ];
@@ -26,8 +26,8 @@ class WebhookService
     /** @var array<string, string> */
     private array $catalogoRegioes = [
         'PADRAO' => 'Padrão',
-        'GOVAL' => 'Goval',
-        'VALE_DO_ACO' => 'Vale do Aço',
+        'CENTRO' => 'Centro',
+        'NORTE' => 'Norte',
         'TESTE' => 'Teste',
     ];
 

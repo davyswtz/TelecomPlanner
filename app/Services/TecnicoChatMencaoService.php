@@ -6,39 +6,32 @@ use App\Models\OpTask;
 use App\Models\Tecnico;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Menções de técnicos nas mensagens do Planner.
- *
- * Canal principal: Nicon (@nicon_mention_name via nicon_user_id).
- * Fallback: Google Chat (<users/google_chat_id>) quando não há mapeamento Nicon.
- * Telegram: @telegram_username (notifica) ou <a href="tg://user?id=…"> (text_mention).
- * No envio, cada canal adapta o texto.
- */
+/** Menções: chat do ERP, com fallback para Google Chat e Telegram. */
 class TecnicoChatMencaoService
 {
     /** @var array<string, string> google chat ids por chave de nome/username */
     private array $idsPorChave = [];
 
-    /** @var array<string, int> nicon user ids por chave de nome/username */
-    private array $niconIdsPorChave = [];
+    /** @var array<string, int> erp user ids por chave de nome/username */
+    private array $erpIdsPorChave = [];
 
-    /** @var array<string, string> nome de menção Nicon por google_chat_id */
+    /** @var array<string, string> nome de menção ERP por google_chat_id */
     private array $nomePorGoogleId = [];
 
-    /** @var array<string, int> nicon_user_id por google_chat_id */
-    private array $niconPorGoogleId = [];
+    /** @var array<string, int> erp_user_id por google_chat_id */
+    private array $erpPorGoogleId = [];
 
-    /** @var array<int, string> nome de menção Nicon por nicon_user_id */
-    private array $nomePorNiconId = [];
+    /** @var array<int, string> nome de menção ERP por erp_user_id */
+    private array $nomePorErpId = [];
 
-    /** @var array<int, string> google_chat_id por nicon_user_id */
-    private array $googlePorNiconId = [];
+    /** @var array<int, string> google_chat_id por erp_user_id */
+    private array $googlePorErpId = [];
 
     /** @var array<string, array{id: int, username: ?string, nome: string}> telegram por chave */
     private array $telegramPorChave = [];
 
-    /** @var array<string, array{id: int, username: ?string, nome: string}> telegram por @nicon_mention_name */
-    private array $telegramPorMencaoNicon = [];
+    /** @var array<string, array{id: int, username: ?string, nome: string}> telegram por @erp_mention_name */
+    private array $telegramPorMencaoErp = [];
 
     /** @var array<string, array{id: int, username: ?string, nome: string}> telegram por google_chat_id */
     private array $telegramPorGoogleId = [];
@@ -71,9 +64,7 @@ class TecnicoChatMencaoService
         return implode(', ', array_map(fn (string $parte) => $this->mencionar($parte), $partes));
     }
 
-    /**
-     * Menção padrão nas mensagens do sistema: mapeamento Nicon quando existir.
-     */
+    /** Usa o mapeamento do ERP quando existir. */
     public function mencionar(string $nomeOuUsername): string
     {
         $nomeOuUsername = trim($nomeOuUsername);
@@ -81,8 +72,8 @@ class TecnicoChatMencaoService
             return '—';
         }
 
-        if ($this->resolverNiconUserId($nomeOuUsername) !== null) {
-            return $this->mencionarNicon($nomeOuUsername);
+        if ($this->resolverErpUserId($nomeOuUsername) !== null) {
+            return $this->mencionarErp($nomeOuUsername);
         }
 
         $googleId = $this->resolverGoogleChatId($nomeOuUsername);
@@ -93,17 +84,17 @@ class TecnicoChatMencaoService
         return $this->nomeExibicao($nomeOuUsername);
     }
 
-    /** Menção no formato Nicon Chat: @Nome Completo */
-    public function mencionarNicon(string $nomeOuUsername): string
+    /** Menção no formato ERP Chat: @Nome Completo */
+    public function mencionarErp(string $nomeOuUsername): string
     {
         $nomeOuUsername = trim($nomeOuUsername);
         if ($nomeOuUsername === '' || $nomeOuUsername === '—') {
             return '—';
         }
 
-        $niconId = $this->resolverNiconUserId($nomeOuUsername);
-        if ($niconId !== null) {
-            $nome = $this->nomePorNiconId[$niconId] ?? $this->nomeExibicao($nomeOuUsername);
+        $erpId = $this->resolverErpUserId($nomeOuUsername);
+        if ($erpId !== null) {
+            $nome = $this->nomePorErpId[$erpId] ?? $this->nomeExibicao($nomeOuUsername);
 
             return '@' . $nome;
         }
@@ -111,24 +102,21 @@ class TecnicoChatMencaoService
         return $this->nomeExibicao($nomeOuUsername);
     }
 
-    public function formatarResponsavelNicon(?string $valor): string
+    public function formatarResponsavelErp(?string $valor): string
     {
         return $this->formatarResponsavel($valor);
     }
 
-    /**
-     * Garante menções no formato Nicon (@Nome).
-     * Converte restos de &lt;users/ID&gt; do Google Chat.
-     */
-    public function adaptarTextoParaNicon(string $texto): string
+    /** Normaliza menções para @Nome. */
+    public function adaptarTextoParaErp(string $texto): string
     {
         return (string) preg_replace_callback(
             '/<users\/([^>]+)>/',
             function (array $m): string {
                 $googleId = $m[1];
-                $niconId = $this->niconPorGoogleId[$googleId] ?? null;
-                if ($niconId !== null) {
-                    $nome = $this->nomePorNiconId[$niconId] ?? null;
+                $erpId = $this->erpPorGoogleId[$googleId] ?? null;
+                if ($erpId !== null) {
+                    $nome = $this->nomePorErpId[$erpId] ?? null;
                     if ($nome) {
                         return '@' . $nome;
                     }
@@ -142,10 +130,7 @@ class TecnicoChatMencaoService
         );
     }
 
-    /**
-     * Converte menções do template (@Nome Nicon / &lt;users/…&gt;) para Telegram.
-     * Prefere @username (notifica de verdade); senão link tg://user?id=.
-     */
+    /** Converte menções para Telegram (@username ou tg://user). */
     public function adaptarTextoParaTelegram(string $texto): string
     {
         $texto = (string) preg_replace_callback(
@@ -163,9 +148,9 @@ class TecnicoChatMencaoService
             $texto
         );
 
-        // Troca @NomeNicon → menção Telegram (mais longos primeiro).
+        // Troca @NomeErp → menção Telegram (mais longos primeiro).
         $pares = [];
-        foreach ($this->telegramPorMencaoNicon as $mencao => $info) {
+        foreach ($this->telegramPorMencaoErp as $mencao => $info) {
             $pares['@' . $mencao] = $this->formatarMencaoTelegram($info);
         }
         uksort($pares, fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
@@ -207,14 +192,12 @@ class TecnicoChatMencaoService
         return '<a href="tg://user?id=' . $userId . '">' . $rotulo . '</a>';
     }
 
-    /**
-     * Converte menções Nicon (@Nome) para o formato Google Chat (&lt;users/ID&gt;).
-     */
+    /** Converte @Nome para <users/ID> do Google Chat. */
     public function adaptarTextoParaGoogle(string $texto): string
     {
         $pares = [];
-        foreach ($this->nomePorNiconId as $niconId => $nome) {
-            $googleId = $this->googlePorNiconId[$niconId] ?? null;
+        foreach ($this->nomePorErpId as $erpId => $nome) {
+            $googleId = $this->googlePorErpId[$erpId] ?? null;
             if ($googleId === null || $nome === '') {
                 continue;
             }
@@ -231,22 +214,22 @@ class TecnicoChatMencaoService
     }
 
     /** @return list<int> */
-    public function extrairNiconUserIdsDoTexto(string $texto): array
+    public function extrairErpUserIdsDoTexto(string $texto): array
     {
         $ids = [];
 
         if (preg_match_all('/<users\/([^>]+)>/', $texto, $matches)) {
             foreach ($matches[1] as $googleId) {
-                $niconId = $this->niconPorGoogleId[$googleId] ?? null;
-                if ($niconId !== null) {
-                    $ids[] = $niconId;
+                $erpId = $this->erpPorGoogleId[$googleId] ?? null;
+                if ($erpId !== null) {
+                    $ids[] = $erpId;
                 }
             }
         }
 
-        foreach ($this->nomePorNiconId as $niconId => $nome) {
+        foreach ($this->nomePorErpId as $erpId => $nome) {
             if ($nome !== '' && str_contains($texto, '@' . $nome)) {
-                $ids[] = $niconId;
+                $ids[] = $erpId;
             }
         }
 
@@ -275,7 +258,7 @@ class TecnicoChatMencaoService
         return null;
     }
 
-    public function resolverNiconUserId(string $nomeOuUsername): ?int
+    public function resolverErpUserId(string $nomeOuUsername): ?int
     {
         $chave = $this->chave($nomeOuUsername);
         if ($chave === '') {
@@ -283,15 +266,15 @@ class TecnicoChatMencaoService
         }
 
         $chave = $this->aliases[$chave] ?? $chave;
-        if (isset($this->niconIdsPorChave[$chave])) {
-            return $this->niconIdsPorChave[$chave];
+        if (isset($this->erpIdsPorChave[$chave])) {
+            return $this->erpIdsPorChave[$chave];
         }
 
         $resolvido = $this->nomes->resolver($nomeOuUsername);
         if ($resolvido !== null) {
             $chaveCanonica = $this->chave($resolvido['nome']);
 
-            return $this->niconIdsPorChave[$chaveCanonica] ?? null;
+            return $this->erpIdsPorChave[$chaveCanonica] ?? null;
         }
 
         return null;
@@ -313,11 +296,11 @@ class TecnicoChatMencaoService
         }
 
         $temGoogle = Schema::hasColumn('tecnicos', 'google_chat_id');
-        $temNicon = Schema::hasColumn('tecnicos', 'nicon_user_id');
+        $temErp = Schema::hasColumn('tecnicos', 'erp_user_id');
         $temTelegramId = Schema::hasColumn('tecnicos', 'telegram_user_id');
         $temTelegramUser = Schema::hasColumn('tecnicos', 'telegram_username');
 
-        if (! $temGoogle && ! $temNicon && ! $temTelegramId) {
+        if (! $temGoogle && ! $temErp && ! $temTelegramId) {
             return;
         }
 
@@ -325,12 +308,12 @@ class TecnicoChatMencaoService
         if ($temGoogle) {
             $cols[] = 'google_chat_id';
         }
-        if ($temNicon) {
-            $cols[] = 'nicon_user_id';
+        if ($temErp) {
+            $cols[] = 'erp_user_id';
         }
-        $temMentionName = Schema::hasColumn('tecnicos', 'nicon_mention_name');
+        $temMentionName = Schema::hasColumn('tecnicos', 'erp_mention_name');
         if ($temMentionName) {
-            $cols[] = 'nicon_mention_name';
+            $cols[] = 'erp_mention_name';
         }
         if ($temTelegramId) {
             $cols[] = 'telegram_user_id';
@@ -342,13 +325,13 @@ class TecnicoChatMencaoService
         foreach (Tecnico::query()->get($cols) as $tecnico) {
             $nome = trim((string) ($tecnico->nome ?? ''));
             $mentionName = $temMentionName
-                ? trim((string) ($tecnico->nicon_mention_name ?? ''))
+                ? trim((string) ($tecnico->erp_mention_name ?? ''))
                 : '';
             if ($mentionName === '') {
                 $mentionName = $nome;
             }
             $googleId = $temGoogle ? trim((string) ($tecnico->google_chat_id ?? '')) : '';
-            $niconId = $temNicon ? (int) ($tecnico->nicon_user_id ?? 0) : 0;
+            $erpId = $temErp ? (int) ($tecnico->erp_user_id ?? 0) : 0;
             $telegramId = $temTelegramId ? (int) ($tecnico->telegram_user_id ?? 0) : 0;
             $telegramUsername = $temTelegramUser
                 ? ltrim(trim((string) ($tecnico->telegram_username ?? '')), '@')
@@ -358,11 +341,11 @@ class TecnicoChatMencaoService
                 $this->nomePorGoogleId[$googleId] = $mentionName !== '' ? $mentionName : ($nome !== '' ? $nome : $googleId);
             }
 
-            if ($niconId > 0) {
-                $this->nomePorNiconId[$niconId] = $mentionName !== '' ? $mentionName : (string) $niconId;
+            if ($erpId > 0) {
+                $this->nomePorErpId[$erpId] = $mentionName !== '' ? $mentionName : (string) $erpId;
                 if ($googleId !== '') {
-                    $this->niconPorGoogleId[$googleId] = $niconId;
-                    $this->googlePorNiconId[$niconId] = $googleId;
+                    $this->erpPorGoogleId[$googleId] = $erpId;
+                    $this->googlePorErpId[$erpId] = $googleId;
                 }
             }
 
@@ -383,8 +366,8 @@ class TecnicoChatMencaoService
                 if ($googleId !== '') {
                     $this->idsPorChave[$chave] = $googleId;
                 }
-                if ($niconId > 0) {
-                    $this->niconIdsPorChave[$chave] = $niconId;
+                if ($erpId > 0) {
+                    $this->erpIdsPorChave[$chave] = $erpId;
                 }
                 if ($telegramInfo !== null) {
                     $this->telegramPorChave[$chave] = $telegramInfo;
@@ -393,10 +376,10 @@ class TecnicoChatMencaoService
 
             if ($telegramInfo !== null) {
                 if ($mentionName !== '') {
-                    $this->telegramPorMencaoNicon[$mentionName] = $telegramInfo;
+                    $this->telegramPorMencaoErp[$mentionName] = $telegramInfo;
                 }
                 if ($nome !== '' && $nome !== $mentionName) {
-                    $this->telegramPorMencaoNicon[$nome] = $telegramInfo;
+                    $this->telegramPorMencaoErp[$nome] = $telegramInfo;
                 }
                 if ($googleId !== '') {
                     $this->telegramPorGoogleId[$googleId] = $telegramInfo;
@@ -413,8 +396,8 @@ class TecnicoChatMencaoService
             if (isset($this->idsPorChave[$chaveCanonico])) {
                 $this->idsPorChave[$chaveAlias] = $this->idsPorChave[$chaveCanonico];
             }
-            if (isset($this->niconIdsPorChave[$chaveCanonico])) {
-                $this->niconIdsPorChave[$chaveAlias] = $this->niconIdsPorChave[$chaveCanonico];
+            if (isset($this->erpIdsPorChave[$chaveCanonico])) {
+                $this->erpIdsPorChave[$chaveAlias] = $this->erpIdsPorChave[$chaveCanonico];
             }
             if (isset($this->telegramPorChave[$chaveCanonico])) {
                 $this->telegramPorChave[$chaveAlias] = $this->telegramPorChave[$chaveCanonico];

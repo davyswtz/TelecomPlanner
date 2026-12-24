@@ -153,15 +153,15 @@ class MensagemTemplateService
     {
         return [
             'id' => 108,
-            'taskCode' => 'GV-OS-003',
+            'taskCode' => 'CT-OS-003',
             'titulo' => 'Instalação de CTO',
             'categoria' => 'ordem-servico',
             'status' => 'Em andamento',
-            'regiao' => 'Goval',
+            'regiao' => 'Centro',
             'responsavel' => 'joao.silva, maria.santos',
             'descricao' => 'Instalar CTO na caixa 042 e realizar fusão das fibras.',
             'parent_task_id' => 42,
-            'parent_task_code' => 'GV-ROM-001',
+            'parent_task_code' => 'CT-ROM-001',
             'parent_titulo' => 'ROMPIMENTO - CTO-042',
             'parent_categoria' => 'rompimentos',
             'parent_categoria_label' => 'Rompimentos',
@@ -211,18 +211,18 @@ class MensagemTemplateService
 
         return [
             'id' => 42,
-            'taskCode' => 'GV-ROM-001',
+            'taskCode' => 'CT-ROM-001',
             'titulo' => 'Manutenção na CTO Centro',
             'categoria' => 'rompimentos',
             'status' => 'Em andamento',
             'setor' => 'CTO-042',
             'cto' => 'CTO-042',
-            'regiao' => 'Goval',
+            'regiao' => 'Centro',
             'responsavel' => 'joao.silva',
             'prioridade' => 'Alta',
             'prazo' => '2026-07-15',
             'clientesAfetados' => '12',
-            'coordenadas' => '-18.8512, -41.9495',
+            'coordenadas' => '-23.5512, -46.63495',
             'localizacao_texto' => 'Rua Exemplo, 100 — Centro',
             'descricao' => 'Descrição de exemplo da tarefa.',
             'numero_os' => 'OS-12345',
@@ -297,26 +297,26 @@ class MensagemTemplateService
     private function dadosExemploTrocaEtiqueta(): array
     {
         $etiquetasExemplo = [
-            ['nome' => 'IPE1504', 'coordenadas' => '-18.8512, -41.9495', 'endereco' => 'Rua Exemplo, 100 — Centro'],
-            ['nome' => 'IPG1106', 'coordenadas' => '-18.8520, -41.9501', 'endereco' => 'Av. Brasil, 250 — Goval'],
-            ['nome' => 'IPE2201', 'coordenadas' => '-18.8535, -41.9510', 'endereco' => 'Rua das Flores, 45 — Jardim'],
+            ['nome' => 'CTO-CT-003', 'coordenadas' => '-23.5512, -46.63495', 'endereco' => 'Rua Exemplo, 100 — Centro'],
+            ['nome' => 'CTO-CT-004', 'coordenadas' => '-23.5520, -46.63501', 'endereco' => 'Av. Brasil, 250 — Centro'],
+            ['nome' => 'CTO-CT-005', 'coordenadas' => '-23.5535, -46.63510', 'endereco' => 'Rua das Flores, 45 — Jardim'],
         ];
 
         return [
             'id' => 42,
-            'taskCode' => 'GV-ETQ-001',
-            'titulo' => 'IPE1504, IPG1106, IPE2201',
+            'taskCode' => 'CT-ETQ-001',
+            'titulo' => 'CTO-CT-003, CTO-CT-004, CTO-CT-005',
             'categoria' => 'troca-etiqueta',
             'status' => 'Em andamento',
             'setor' => 'CTO-042',
             'cto' => 'CTO-042',
-            'regiao' => 'Goval',
+            'regiao' => 'Centro',
             'responsavel' => 'joao.silva',
             'prioridade' => '—',
             'prazo' => '2026-07-15',
             'clientesAfetados' => '0',
-            'coordenadas' => '-18.8512, -41.9495 | -18.8520, -41.9501 | -18.8535, -41.9510',
-            'localizacao_texto' => 'Rua Exemplo, 100 — Centro | Av. Brasil, 250 — Goval | Rua das Flores, 45 — Jardim',
+            'coordenadas' => '-23.5512, -46.63495 | -23.5520, -46.63501 | -23.5535, -46.63510',
+            'localizacao_texto' => 'Rua Exemplo, 100 — Centro | Av. Brasil, 250 — Centro | Rua das Flores, 45 — Jardim',
             'descricao' => TrocaEtiquetaParser::montarDescricao($etiquetasExemplo),
             'numero_os' => 'OS-12345',
             'ordem_servico' => 'OS-12345',
@@ -348,7 +348,7 @@ class MensagemTemplateService
             'atendimento-cliente', 'atendimento ao cliente' => 'atendimento-cliente',
             'correcao-atenuacao', 'correção de atenuação', 'correcao-de-sinal', 'correção de sinal' => 'correcao-atenuacao',
             'manutencao-corretiva', 'manutenção corretiva', 'manutencao corretiva', 'manutenção-corretiva' => 'manutencao-corretiva',
-            'certificacao-cemig', 'certificação cemig' => 'certificacao-cemig',
+            'certificacao-postes', 'certificação postes' => 'certificacao-postes',
             'ordem-servico' => 'ordem-servico',
             default => str_replace(' ', '-', $categoria),
         };
@@ -487,10 +487,6 @@ class MensagemTemplateService
             'os_tipo' => $osTipo,
             'is_parent_task' => $this->formatarBooleano($task['is_parent_task'] ?? null),
             'historico' => app(OpTaskHistoricoService::class)->resumoParaTemplate($task['historico'] ?? null),
-            // 'enviado_por' temporariamente desativado nas mensagens
-            // 'enviado_por' => ($operador = $historicoService->operadorInicioAtividade($task) ?? trim((string) ($enviadoPor ?? ''))) !== ''
-            //     ? $mencaoService->mencionar($operador)
-            //     : '—',
             'etiquetas' => TrocaEtiquetaParser::formatarNomes($etiquetasItens),
             'etiquetas_localizacao' => TrocaEtiquetaParser::formatarLocalizacaoLista($etiquetasItens),
             'etiquetas_coordenadas' => TrocaEtiquetaParser::formatarCoordenadasLista($etiquetasItens),
@@ -542,7 +538,7 @@ class MensagemTemplateService
 
     private function ajustarStatusTemplate(string $categoria, string $status): string
     {
-        if ($categoria === 'certificacao-cemig' && $status === 'Finalizada') {
+        if ($categoria === 'certificacao-postes' && $status === 'Finalizada') {
             return 'Concluído';
         }
 

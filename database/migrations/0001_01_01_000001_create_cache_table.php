@@ -2,9 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Cache em arquivo (.env CACHE_STORE=file). Não usa tabelas cache/cache_locks.
- */
+/** Sem tabela: o cache é em arquivo. */
 return new class extends Migration
 {
     public function up(): void

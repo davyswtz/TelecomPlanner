@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Troca de Etiqueta — Planner Telecom')
+@section('title', 'Troca de Etiqueta — TelecomPlanner')
 @section('page-title', 'Troca de Etiqueta')
 @section('btn-label', 'Nova troca de etiqueta')
 
@@ -21,7 +21,7 @@
     opacity: 0.55;
     cursor: grabbing;
     transform: scale(1.02) rotate(1deg);
-    box-shadow: 0 10px 28px rgba(22,106,196,0.16);
+    box-shadow: 0 10px 28px rgba(79,70,229,0.16);
     transition: none;
   }
   .kcol-body {
@@ -80,8 +80,8 @@
   .btn-modal:active { transform: scale(0.97); }
   .btn-modal-ghost { border: 1px solid var(--gray-200); background: transparent; color: var(--gray-500); }
   .btn-modal-ghost:hover { background: var(--gray-50); border-color: var(--gray-400); }
-  .btn-modal-primary { border: none; background: #166ac4; color: #fff; font-weight: 500; }
-  .btn-modal-primary:hover { background: #0d5aaa; }
+  .btn-modal-primary { border: none; background: #4f46e5; color: #fff; font-weight: 500; }
+  .btn-modal-primary:hover { background: #3730a3; }
   .btn-modal-danger { border: 1px solid #fecaca; background: #fff; color: #dc2626; font-weight: 500; }
   .btn-modal-danger:hover { background: #fef2f2; border-color: #f87171; }
   .modal-foot-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -111,15 +111,15 @@
   .modal-tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--gray-500); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
   .modal-tab i { font-size: 14px; }
   .modal-tab:hover { color: var(--gray-700); }
-  .modal-tab.active { color: #166ac4; border-bottom-color: #166ac4; }
+  .modal-tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
   .os-tab-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--gray-200); }
   .os-tab-title { font-size: 13px; font-weight: 600; color: var(--gray-700); display: inline-flex; align-items: center; gap: 7px; }
   .os-count-pill { font-size: 11px; font-weight: 600; background: var(--gray-100); color: var(--gray-500); border-radius: 20px; padding: 1px 8px; }
   .os-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; color: var(--gray-400); }
   .os-empty i { font-size: 32px; color: var(--gray-300); }
   .os-empty span { font-size: 12px; }
-  .btn-nova-os { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: var(--radius-sm); border: none; background: #166ac4; color: #fff; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s, transform 0.15s; }
-  .btn-nova-os:hover { background: #0d5aaa; }
+  .btn-nova-os { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: var(--radius-sm); border: none; background: #4f46e5; color: #fff; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s, transform 0.15s; }
+  .btn-nova-os:hover { background: #3730a3; }
   .btn-nova-os:active { transform: scale(0.97); }
   .os-card { border: 1px solid var(--gray-200); border-left: 3px solid var(--gray-300); border-radius: var(--radius-sm); padding: 10px 12px 10px 13px; margin-bottom: 7px; background: var(--white); transition: box-shadow 0.15s; }
   .os-card:last-child { margin-bottom: 0; }
@@ -131,8 +131,8 @@
   .os-card-tecnico { font-size: 12px; color: var(--gray-500); }
   .os-card-code { font-size: 11px; color: var(--gray-400); font-family: 'Courier New', monospace; margin-left: auto; }
   .btn-edit-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
-  .btn-edit-os:hover { color: #166ac4; background: #eff6ff; }
-  /* Ações do card de OS: editar e excluir ficam agrupadas à direita do título */
+  .btn-edit-os:hover { color: #4f46e5; background: #eff6ff; }
+  /* Ações do card de OS */
   .os-card-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .btn-delete-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
   .btn-delete-os:hover { color: #dc2626; background: #fef2f2; }
@@ -154,7 +154,7 @@
   .os-field { display: flex; flex-direction: column; gap: 5px; }
   .os-label { font-size: 12px; font-weight: 500; color: var(--gray-500); }
   .os-input { width: 100%; height: 38px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0 10px; font-size: 13px; font-family: inherit; outline: none; background: var(--white); color: var(--gray-950); transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-  .os-input:focus { border-color: #166ac4; box-shadow: 0 0 0 3px rgba(22,106,196,0.12); }
+  .os-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
   @keyframes conteudoEntrada { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
@@ -208,8 +208,8 @@
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .etiquetas-input-box:focus-within {
-    border-color: #166ac4;
-    box-shadow: 0 0 0 3px rgba(22,106,196,0.12);
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
   }
   .etiquetas-chips { display: contents; }
   .etiqueta-chip {
@@ -334,7 +334,7 @@
       <div class="etiquetas-input-box" id="etiquetas-input-box" onclick="focarInputEtiqueta(event)">
         <div class="etiquetas-chips" id="etiquetas-chips"></div>
         <input type="text" id="input-etiqueta-nome" class="etiquetas-inline-input"
-          placeholder="Ex: IPE1504 — Enter para adicionar"
+          placeholder="Ex: CTO-CT-003 — Enter para adicionar"
           onkeydown="handleEtiquetaInputKeydown(event)"/>
         <button type="button" class="btn-adicionar-etiqueta-inline" onclick="adicionarEtiquetaNome(event)" title="Adicionar etiqueta">
           <i class="ti ti-plus" style="font-size:16px"></i>
@@ -348,8 +348,8 @@
       <label class="os-label">Região</label>
       <select id="input-regiao" class="os-input" onchange="carregarTecnicos(this.value, 'input-tecnico')">
         <option value="">Selecione...</option>
-        <option>Goval</option>
-        <option>Vale do Aço</option>
+        <option>Centro</option>
+        <option>Norte</option>
         <option>Teste</option>
       </select>
     </div>
@@ -362,7 +362,7 @@
     </div>
 
     <div class="os-field">
-      <label class="os-label">Número da OS (Hubsoft) — opcional</label>
+      <label class="os-label">Número da OS (ERP) — opcional</label>
       <input type="text" id="input-numero-os" inputmode="numeric" placeholder="Ex: 123456" class="os-input"/>
     </div>
 
@@ -434,7 +434,7 @@
 
 </x-modal>
 
-<!-- Confirmação de exclusão (somente UI — integrar API no backend) -->
+<!-- Confirmação de exclusão -->
 <div id="confirm-excluir-overlay" class="confirm-excluir-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-excluir-title">
   <div class="confirm-excluir-box">
     <div class="confirm-excluir-icon"><i class="ti ti-alert-triangle"></i></div>
@@ -451,7 +451,7 @@
   </div>
 </div>
 
-<!-- Confirmação de exclusão de OS (modal separado da tarefa pai — z-index reutiliza .confirm-excluir-overlay) -->
+<!-- Modal de exclusão de OS -->
 <div id="confirm-excluir-os-overlay" class="confirm-excluir-overlay" style="z-index:120" role="dialog" aria-modal="true" aria-labelledby="confirm-excluir-os-title">
   <div class="confirm-excluir-box">
     <div class="confirm-excluir-icon"><i class="ti ti-alert-triangle"></i></div>
@@ -486,8 +486,8 @@
 
     <select id="filtro-regiao" onchange="aplicarFiltros()" class="filtro-select">
       <option value="">Todas as regiões</option>
-      <option>Goval</option>
-      <option>Vale do Aço</option>
+      <option>Centro</option>
+      <option>Norte</option>
       <option>Teste</option>
     </select>
 
@@ -612,7 +612,7 @@
   let osEditandoId = null;
   /** @type {{ nome: string, coordenadas: string, endereco: string }[]} */
   let etiquetasItens = [];
-  /** ID da OS aguardando confirmação no modal de exclusão (null = nenhuma pendente) */
+  /** OS pendente de exclusão (null = nenhuma) */
   let osExclusaoPendenteId = null;
   const osDataMap = {};
 
@@ -660,7 +660,7 @@
     if (window.carregarEtiquetas) window.carregarEtiquetas({});
   }
 
-  // ─── MODAIS ───
+  // Modais
   function limparFormularioTroca() {
     document.getElementById('input-regiao').value = '';
     document.getElementById('input-tecnico').value = '';
@@ -787,14 +787,14 @@
             <input type="text" class="os-input etiqueta-input-coord"
               data-index="${index}"
               value="${escEtiqueta(item.coordenadas)}"
-              placeholder="Ex: -18.8517, -41.9494"/>
+              placeholder="Ex: -23.5505, -46.6333"/>
           </div>
           <div class="os-field">
             <label class="os-label">Endereço / Localização</label>
             <input type="text" class="os-input etiqueta-input-endereco"
               data-index="${index}"
               value="${escEtiqueta(item.endereco)}"
-              placeholder="Ex: Rua das Flores, 123 — Goval"/>
+              placeholder="Ex: Rua das Flores, 123 — Centro"/>
           </div>
         </div>
       </div>
@@ -816,7 +816,7 @@
     if (input) {
       input.placeholder = etiquetasItens.length
         ? 'Adicionar outra etiqueta...'
-        : 'Ex: IPE1504 — Enter para adicionar';
+        : 'Ex: CTO-CT-003 — Enter para adicionar';
     }
 
     renderEtiquetasLocalizacao();
@@ -891,7 +891,7 @@
     document.getElementById('modal-overlay').classList.remove('open');
   }
 
-  // ─── ORDENS DE SERVIÇO ───
+  // Ordens de serviço
   window.abrirNovaOS = function() {
     const trocaId = document.getElementById('detalhe-conteudo')?.dataset?.id;
     if (!trocaId) return;
@@ -1063,11 +1063,9 @@ window.alterarStatusOS = async function(osId, novoStatus) {
   }
   window.carregarOS = carregarOS;
 
-  // ─── EXCLUSÃO DE OS ───────────────────────────────────────────────────────
-  // Fluxo: botão lixeira no card → modal de confirmação → DELETE /api/op-tasks/{id}
-  // A tarefa pai (Troca de Etiqueta) permanece; apenas a OS vinculada é removida.
+  // Exclusão de OS (a tarefa pai é mantida).
 
-  /** Abre o modal pedindo confirmação antes de excluir uma OS */
+  /** Pede confirmação para excluir a OS */
   window.abrirConfirmacaoExclusaoOs = function(osId, event) {
     if (event) event.stopPropagation();
     const os = osDataMap[osId];
@@ -1080,13 +1078,13 @@ window.alterarStatusOS = async function(osId, novoStatus) {
     document.getElementById('confirm-excluir-os-overlay').classList.add('open');
   };
 
-  /** Cancela a exclusão pendente e fecha o modal */
+  /** Cancela a exclusão */
   function fecharConfirmacaoExclusaoOs() {
     osExclusaoPendenteId = null;
     document.getElementById('confirm-excluir-os-overlay')?.classList.remove('open');
   }
 
-  /** Confirma e executa DELETE na API; recarrega a lista de OS da tarefa pai */
+  /** Exclui a OS e recarrega a lista */
   async function confirmarExclusaoOs() {
     const osId = osExclusaoPendenteId;
     if (!osId) return;
@@ -1127,10 +1125,10 @@ window.alterarStatusOS = async function(osId, novoStatus) {
 
   function renderListaOS(lista) {
     const container = document.getElementById('detalhe-tab-os');
-    const statusBorder = { 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b', 'Aberta': '#166ac4' };
+    const statusBorder = { 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b', 'Aberta': '#4f46e5' };
     const statusBadge  = { 'Finalizada': 'b-baixa', 'Impedimento': 'b-alta', 'Aberta': 'b-aberta' };
     const statusOpts   = [
-      { value: 'Aberta',       label: 'Aberta',       cls: 'aberta',     border: '#166ac4' },
+      { value: 'Aberta',       label: 'Aberta',       cls: 'aberta',     border: '#4f46e5' },
       { value: 'Em andamento', label: 'Em andamento', cls: 'andamento',  border: '#f59e0b' },
       { value: 'Finalizada',   label: 'Finalizada',   cls: 'finalizada', border: '#22c55e' },
     ];
@@ -1158,7 +1156,7 @@ window.alterarStatusOS = async function(osId, novoStatus) {
         </button>
       </div>
       ${lista.map(os => {
-        const border = statusBorder[os.status] || '#166ac4';
+        const border = statusBorder[os.status] || '#4f46e5';
         const badge  = statusBadge[os.status]  || 'b-media';
         const av     = (os.responsavel || '?').trim().split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
         return `
@@ -1194,7 +1192,7 @@ window.alterarStatusOS = async function(osId, novoStatus) {
   }
 
   const statusBadgeMap  = { 'Aberta': 'b-aberta', 'Finalizada': 'b-baixa', 'Impedimento': 'b-alta' };
-  const statusBorderMap = { 'Aberta': '#166ac4', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b' };
+  const statusBorderMap = { 'Aberta': '#4f46e5', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b' };
 
   window.abrirStatusPills = function(osId, e) {
     e.stopPropagation();
@@ -1235,7 +1233,7 @@ window.alterarStatusOS = async function(osId, novoStatus) {
     }
 
     const card = wrap.closest('.os-card');
-    if (card) card.style.borderLeftColor = statusBorderMap[novoStatus] || '#166ac4';
+    if (card) card.style.borderLeftColor = statusBorderMap[novoStatus] || '#4f46e5';
 
     pills.querySelectorAll('.os-status-pill').forEach(pill => {
       pill.classList.toggle('active', pill.textContent.trim() === novoStatus);
@@ -1329,7 +1327,7 @@ window.alterarStatusOS = async function(osId, novoStatus) {
   }
 document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
-    // Fecha modais de confirmação na ordem: OS → tarefa pai → detalhe/criar
+    // Fecha na ordem: OS → tarefa → detalhe
     if (document.getElementById('confirm-excluir-os-overlay')?.classList.contains('open')) {
       fecharConfirmacaoExclusaoOs();
       return;
@@ -1351,7 +1349,7 @@ document.addEventListener('keydown', function(e) {
     }
   });
 
-  // ─── PRIORIDADE ───
+  // Prioridade
   async function carregarTecnicos(regiao, destino = 'os-input-tecnico') {
     const el = document.getElementById(destino);
     if (!el || el.tagName !== 'SELECT') return;
@@ -1382,7 +1380,7 @@ document.addEventListener('keydown', function(e) {
     if (valorAtual) el.value = valorAtual;
   }
 
-  // ─── EDIÇÃO ───
+  // Edição
   function ativarEdicao() {
     window.plannerDetalheEdicao.mostrarBotoesEdicao();
 
@@ -1393,13 +1391,13 @@ document.addEventListener('keydown', function(e) {
 
     window.plannerDetalheEdicao.ativarCampos([
       { id: 'campo-titulo', tipo: 'text' },
-      { id: 'campo-regiao', tipo: 'select', opcoes: ['Goval', 'Vale do Aço', 'Teste'] },
+      { id: 'campo-regiao', tipo: 'select', opcoes: ['Centro', 'Norte', 'Teste'] },
       { id: 'campo-numero-os', tipo: 'text' },
       { id: 'campo-status', tipo: 'select', opcoes: ['Pendente', 'Em andamento', 'Impedimento', 'Concluída'] },
     ]);
 
     const tituloInput = document.querySelector('#campo-titulo input');
-    if (tituloInput) tituloInput.placeholder = 'IPE1504, IPG1106';
+    if (tituloInput) tituloInput.placeholder = 'CTO-CT-003, CTO-CT-004';
 
     const respEl = document.getElementById('campo-responsavel');
     if (respEl) {
@@ -1623,7 +1621,7 @@ document.addEventListener('keydown', function(e) {
   }
   window.toggleColuna = toggleColuna;
 
-  // ─── HELPERS ───
+  // Helpers
   function esc(valor) {
     if (valor == null || valor === '') return '—';
     return String(valor).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1646,7 +1644,7 @@ document.addEventListener('keydown', function(e) {
   }
 
   function badgeRegiao(regiao) {
-    const cls = regiao && regiao.toLowerCase().includes('vale') ? 'b-regiao-va' : 'b-regiao-gv';
+    const cls = regiao && regiao.toLowerCase().includes('norte') ? 'b-regiao-norte' : 'b-regiao-centro';
     return `<span class="badge ${cls}">${esc(regiao || 'Sem região')}</span>`;
   }
 
@@ -1660,7 +1658,7 @@ document.addEventListener('keydown', function(e) {
     </div>`;
   }
 
-  // ─── CARREGAR ETIQUETAS ───
+  // Carregar etiquetas
   async function buscarColuna(status, limit, offset = 0, filtros = {}) {
     const token = localStorage.getItem('planner_token');
     const params = new URLSearchParams({ status, limit, offset });
@@ -1715,9 +1713,9 @@ document.addEventListener('keydown', function(e) {
   }
   window.carregarEtiquetas = carregarEtiquetas;
 
-  // ─── RENDER CARD ───
+  // Render card
   function renderCard(r) {
-    const regiaoClass = r.regiao && r.regiao.toLowerCase().includes('vale') ? 'b-regiao-va' : 'b-regiao-gv';
+    const regiaoClass = r.regiao && r.regiao.toLowerCase().includes('norte') ? 'b-regiao-norte' : 'b-regiao-centro';
     const codigo = r.taskCode || '';
     const etiquetas = parseEtiquetasTitulo(r.titulo);
     const etiquetasHtml = etiquetas.length
@@ -1740,7 +1738,7 @@ document.addEventListener('keydown', function(e) {
     </div>`;
   }
 
-  // ─── RENDER DETALHE ───
+  // Render detalhe
   function renderDetalhe(r) {
     const etiquetas = parseEtiquetasTitulo(r.titulo);
     document.getElementById('detalhe-titulo').textContent = etiquetas.length
@@ -1763,7 +1761,7 @@ document.addEventListener('keydown', function(e) {
           ${campoDetalhe('Técnico responsável', esc(r.responsavel), 1, 'campo-responsavel')}
         </div>
         <div class="detail-grid-2">
-          ${campoDetalhe('Número da OS (Hubsoft)', esc(r.numero_os), 1, 'campo-numero-os')}
+          ${campoDetalhe('Número da OS (ERP)', esc(r.numero_os), 1, 'campo-numero-os')}
         </div>
         <div class="detail-grid-2">
           ${campoDetalhe('Status', esc(r.status), 1, 'campo-status')}
@@ -1841,7 +1839,7 @@ document.addEventListener('keydown', function(e) {
   }
   window.abrirDetalhe = abrirDetalhe;
 
-  // ─── DRAG AND DROP ───
+  // Drag and drop
   function atualizarContadores() {
     ['criada', 'andamento', 'impedimento', 'finalizada'].forEach(col => {
       const body = document.getElementById(`col-${col}`);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@yield('title', 'Planner Telecom')</title>
+<title>@yield('title', 'TelecomPlanner')</title>
 <script>
   (function(){
     var s=localStorage.getItem('planner_theme');
@@ -19,13 +19,13 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <style>
   :root {
-    --blue-950: #0a3d7a;
-    --blue-900: #0d5aaa;
-    --blue-800: #166ac4;
-    --blue-600: #3d8fe0;
-    --blue-200: #90bfed;
-    --blue-100: #bcd6f5;
-    --blue-50: #e8f2fc;
+    --blue-950: #312e81;
+    --blue-900: #3730a3;
+    --blue-800: #4f46e5;
+    --blue-600: #6366f1;
+    --blue-200: #a5b4fc;
+    --blue-100: #c7d2fe;
+    --blue-50: #eef2ff;
     --gray-950: #0f172a;
     --gray-700: #334155;
     --gray-500: #64748b;
@@ -138,8 +138,8 @@
   }
 
   /* ── Badges de categoria no dark ── */
-  [data-theme="dark"] .b-regiao-gv { background: #0d1f3c; color: #79c0ff; }
-  [data-theme="dark"] .b-regiao-va { background: #1a1035; color: #c4b5fd; }
+  [data-theme="dark"] .b-regiao-centro { background: #0d1f3c; color: #79c0ff; }
+  [data-theme="dark"] .b-regiao-norte { background: #1a1035; color: #c4b5fd; }
   [data-theme="dark"] .b-cat-rom   { background: #2a0e0e; color: #ff7b72; }
   [data-theme="dark"] .b-cat-ate   { background: #0d1f3c; color: #79c0ff; }
   [data-theme="dark"] .b-cat-otm   { background: #0b2215; color: #56d364; }
@@ -236,7 +236,7 @@
   /* SIDEBAR */
   .sidebar {
     width: var(--sidebar-w);
-    background: #0d5aaa;
+    background: #3730a3;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -301,7 +301,7 @@
   .user-card:hover { background: rgba(255,255,255,0.07); }
   .avatar {
     width: 32px; height: 32px; border-radius: 50%;
-    background: #166ac4; border: 1px solid rgba(255,255,255,0.2);
+    background: #4f46e5; border: 1px solid rgba(255,255,255,0.2);
     display: flex; align-items: center; justify-content: center;
     font-size: 11px; font-weight: 600; color: #fff; flex-shrink: 0;
   }
@@ -421,12 +421,12 @@
   [data-theme="dark"] .notif-item-msg { color: #8b949e; }
   .btn-primary {
     display: flex; align-items: center; gap: 6px;
-    background: #166ac4; color: #fff; border: none;
+    background: #4f46e5; color: #fff; border: none;
     padding: 0 14px; height: 34px; border-radius: var(--radius-sm);
     font-size: 13px; font-weight: 500; cursor: pointer;
     transition: background 0.12s; font-family: inherit;
   }
-  .btn-primary:hover { background: #0d5aaa; }
+  .btn-primary:hover { background: #3730a3; }
   .btn-primary i { font-size: 14px; }
 
   /* CONTENT */
@@ -495,7 +495,7 @@
     cursor: pointer; transition: all 0.12s;
     min-width: 0;
   }
-  .kcard:hover { background: var(--white); border-color: var(--blue-200); box-shadow: 0 2px 6px rgba(22,106,196,0.1); }
+  .kcard:hover { background: var(--white); border-color: var(--blue-200); box-shadow: 0 2px 6px rgba(79,70,229,0.1); }
   .kcard.urgent { border-left: 3px solid var(--red); padding-left: 8px; }
   .kcard.late { border-left: 3px solid var(--amber); padding-left: 8px; }
   .kcard-title {
@@ -632,8 +632,8 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
   .b-aberta { background: #dbeafe; color: #1d4ed8; }
-  .b-regiao-gv { background: var(--blue-50); color: var(--blue-800); }
-  .b-regiao-va { background: #f3e8ff; color: #7c3aed; }
+  .b-regiao-centro { background: var(--blue-50); color: var(--blue-800); }
+  .b-regiao-norte { background: #f3e8ff; color: #7c3aed; }
   .b-cat-rom { background: #fef2f2; color: #991b1b; }
   .b-cat-ate { background: #eff6ff; color: #1d4ed8; }
   .b-cat-otm { background: #f0fdf4; color: #166534; }
@@ -697,7 +697,7 @@
   .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; }
   .sidebar-overlay.active { display: block; }
   .hamburger { display: none; background: transparent; border: none; color: var(--gray-500); font-size: 20px; cursor: pointer; padding: 4px; align-items: center; justify-content: center; }
-  .fab { position: fixed; bottom: 20px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: #166ac4; color: #fff; border: none; font-size: 22px; cursor: pointer; z-index: 50; box-shadow: 0 4px 16px rgba(22,106,196,0.4); display: none; align-items: center; justify-content: center; transition: background 0.15s, transform 0.1s; }
+  .fab { position: fixed; bottom: 20px; right: 20px; width: 52px; height: 52px; border-radius: 50%; background: #4f46e5; color: #fff; border: none; font-size: 22px; cursor: pointer; z-index: 50; box-shadow: 0 4px 16px rgba(79,70,229,0.4); display: none; align-items: center; justify-content: center; transition: background 0.15s, transform 0.1s; }
   .fab:active { transform: scale(0.94); }
 
   /* LEAFLET */
@@ -767,7 +767,7 @@
   #detalhe-tab-os .os-card:hover { background: color-mix(in srgb, var(--gray-100) 55%, transparent); }
   #detalhe-tab-os .os-card[data-os-id] { cursor: pointer; }
   #detalhe-tab-os .os-card[data-os-id].is-active {
-    background: color-mix(in srgb, #166ac4 8%, transparent);
+    background: color-mix(in srgb, #4f46e5 8%, transparent);
   }
   #detalhe-tab-os .os-card.os-card--sortable { display: flex; }
   #detalhe-tab-os .os-card-main {
@@ -853,7 +853,7 @@
     align-items: center;
     justify-content: center;
   }
-  #detalhe-tab-os .btn-edit-os:hover { color: #166ac4; background: transparent; }
+  #detalhe-tab-os .btn-edit-os:hover { color: #4f46e5; background: transparent; }
   #detalhe-tab-os .btn-delete-os:hover { color: #dc2626; background: transparent; }
   #detalhe-tab-os .os-status-badge .badge {
     font-size: 10px;
@@ -937,8 +937,8 @@
     background: color-mix(in srgb, var(--gray-100) 70%, transparent);
   }
   #detalhe-tab-os .os-card.os-card--drag-over {
-    background: color-mix(in srgb, #166ac4 8%, transparent);
-    box-shadow: inset 0 -2px 0 #166ac4;
+    background: color-mix(in srgb, #4f46e5 8%, transparent);
+    box-shadow: inset 0 -2px 0 #4f46e5;
   }
   #detalhe-tab-os .os-card.os-card--saving { pointer-events: none; opacity: 0.55; }
 
@@ -1032,7 +1032,7 @@
     border-radius: 50%;
     border: 1px solid var(--gray-200);
     background: var(--white);
-    color: #166ac4;
+    color: #4f46e5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1043,7 +1043,7 @@
   .os-btn-anexo-round i { font-size: 18px; }
   .os-btn-anexo-round:hover {
     background: var(--blue-50);
-    border-color: #166ac4;
+    border-color: #4f46e5;
   }
   .os-btn-anexo-round:active { transform: scale(0.96); }
   .os-btn-historico-round {
@@ -1126,7 +1126,7 @@
     gap: 12px;
     padding: 0 0 18px;
   }
-  .historico-item--ultimo .historico-item-user { color: #166ac4; }
+  .historico-item--ultimo .historico-item-user { color: #4f46e5; }
   .historico-item-rail {
     width: 28px;
     display: flex;
@@ -1139,7 +1139,7 @@
     height: 28px;
     border-radius: 50%;
     background: var(--blue-50);
-    color: #166ac4;
+    color: #4f46e5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1259,7 +1259,7 @@
   .os-anexo-badge {
     font-size: 10px;
     font-weight: 600;
-    color: #166ac4;
+    color: #4f46e5;
     background: var(--blue-50);
     border-radius: 999px;
     padding: 1px 6px;
@@ -1305,7 +1305,7 @@
     text-align: left;
   }
   .os-anexo-detalhe-card:hover {
-    border-color: var(--primary, #166ac4);
+    border-color: var(--primary, #4f46e5);
     transform: translateY(-1px);
   }
   .os-anexo-detalhe-card img {
@@ -1451,7 +1451,7 @@
   .modal-tabs { display: flex; border-bottom: 1px solid var(--gray-200); padding: 0 24px; flex-shrink: 0; gap: 0; }
   .modal-tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--gray-500); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
   .modal-tab:hover { color: var(--gray-700); }
-  .modal-tab.active { color: #166ac4; border-bottom-color: #166ac4; }
+  .modal-tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
   .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .detail-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .detail-field { display: flex; flex-direction: column; gap: 5px; }
@@ -1552,11 +1552,11 @@
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
   }
-  .descricao-btn-anexo i { font-size: 15px; color: #166ac4; }
+  .descricao-btn-anexo i { font-size: 15px; color: #4f46e5; }
   .descricao-btn-anexo:hover {
     background: var(--blue-50);
     border-color: #93c5fd;
-    color: #0d5aaa;
+    color: #3730a3;
   }
   .descricao-btn-anexo:active { transform: scale(0.98); }
   .descricao-editor-body {
@@ -1662,8 +1662,8 @@
   }
   .btn-modal-ghost { border: 1px solid var(--gray-200); background: transparent; color: var(--gray-500); }
   .btn-modal-ghost:hover { background: var(--gray-50); border-color: var(--gray-400); }
-  .btn-modal-primary { border: none; background: #166ac4; color: #fff; font-weight: 500; }
-  .btn-modal-primary:hover { background: #0d5aaa; }
+  .btn-modal-primary { border: none; background: #4f46e5; color: #fff; font-weight: 500; }
+  .btn-modal-primary:hover { background: #3730a3; }
   .btn-modal-danger { border: 1px solid #fecaca; background: #fff; color: #dc2626; font-weight: 500; }
   .btn-modal-danger:hover { background: #fef2f2; border-color: #f87171; }
   [data-theme="dark"] .btn-modal-danger { background: var(--gray-100); border-color: #7f1d1d; color: #ff7b72; }
@@ -1896,31 +1896,9 @@
   <div class="sidebar-top">
     <div class="brand">
       <div class="sidebar-logo">
-        <div class="sidebar-logo-text">PLANNER</div>
-        <div class="sidebar-logo-svg">
-          <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="100%" height="100%" version="1.1" style="shape-rendering:geometricPrecision;text-rendering:geometricPrecision;image-rendering:optimizeQuality;fill-rule:evenodd;clip-rule:evenodd" viewBox="0 0 2728.77 550.48">
-            <defs><style type="text/css">.sfl0{fill:#fff}.sfl1{fill:#fff;fill-rule:nonzero}.sfl2{fill:#fff;opacity:.7}.sfl3{fill:#fff;opacity:.85}</style></defs>
-            <g><g><g><g>
-              <path class="sfl0" d="M2609.16 537.98l112.98 0.07c1.83,0 3.4,-0.65 4.69,-1.93 1.29,-1.29 1.94,-2.87 1.94,-4.69 0,-152.65 0,-306.74 0,-459.35 0,-18.08 -14.75,-32.84 -32.83,-32.84 -30.36,-0 -60.7,0.02 -91.05,0.04 -3.64,0.01 -6.62,2.98 -6.62,6.62l0 241.79c0,2.96 -1.87,5.48 -4.69,6.34 -2.82,0.86 -5.77,-0.18 -7.42,-2.63l-162.1 -240.51c-5.03,-7.47 -12.77,-11.59 -21.79,-11.59l-136.09 0c-3.64,0 -6.62,2.98 -6.62,6.62l0 485.48c0,3.65 2.98,6.62 6.62,6.62l91.2 0c9.15,0 16.84,-3.21 23.29,-9.7 6.44,-6.48 9.6,-14.21 9.54,-23.35l-1.58 -252.34c-0.02,-2.96 1.83,-5.48 4.67,-6.37 2.84,-0.87 5.79,0.17 7.45,2.64l186.63 277.47c5.03,7.48 12.77,11.61 21.79,11.61z"/>
-              <path class="sfl1" d="M1880.36 49.76c-98.02,35.43 -161.88,127.21 -162.71,241.81 0,143.09 112.29,258.91 255.3,258.91 143.38,0 256.08,-115.17 256.08,-258.91 -0.82,-112.89 -62.8,-203.65 -158.34,-240.21 2.73,9.07 4.21,18.66 4.21,28.58l0 125.15c15.44,22.42 24.96,51.67 25.33,87.43 2.2,183.41 -255.98,183.41 -253.78,0 0.4,-38.67 11.48,-69.72 29.2,-92.75l0 -119.82c0,-10.51 1.65,-20.66 4.71,-30.2z"/>
-              <path class="sfl2" d="M1975.27 0c44.16,0 79.97,24.92 79.97,55.65l0.01 194.57c-0.01,30.72 -35.81,55.64 -79.97,55.64c-44.16,-0.01 -79.97,-24.94 -79.97,-55.65l0 -194.57c0,-30.73 35.81,-55.65 79.97,-55.65z"/>
-            </g></g>
-            <path class="sfl0" d="M954.11 523.1l112.98 0.07c1.83,0 3.4,-0.65 4.69,-1.93 1.29,-1.29 1.94,-2.87 1.94,-4.69 0,-152.65 0,-306.74 0,-459.35 0,-18.08 -14.75,-32.84 -32.83,-32.84 -30.36,-0.01 -60.7,0.02 -91.05,0.04 -3.64,0.01 -6.62,2.98 -6.62,6.62l0 241.79c0,2.96 -1.87,5.47 -4.69,6.33 -2.82,0.86 -5.77,-0.18 -7.42,-2.63l-162.11 -240.51c-5.03,-7.47 -12.77,-11.59 -21.79,-11.59l-136.09 0c-3.64,0 -6.62,2.97 -6.62,6.62l0 485.48c0,3.65 2.98,6.62 6.62,6.62l91.19 0c9.15,0 16.84,-3.2 23.3,-9.7 6.44,-6.48 9.6,-14.21 9.55,-23.35l-1.58 -252.33c-0.02,-2.96 1.83,-5.49 4.67,-6.37 2.84,-0.87 5.79,0.17 7.45,2.64l186.62 277.47c5.03,7.48 12.78,11.61 21.8,11.61z"/>
-            <path class="sfl0" d="M1245.64 516.61c0,-153.05 0,-306.12 0,-459.17 0,-18.16 -14.75,-33 -32.84,-33l-91.05 0c-3.64,0 -6.62,2.98 -6.62,6.62l0 429.04c-0.75,30.13 15.85,62.77 49.35,62.88l74.51 0.26c1.83,0.01 3.4,-0.63 4.69,-1.94 1.3,-1.29 1.95,-2.87 1.95,-4.69z"/>
-            <path class="sfl1" d="M1712.52 92.48c-36.3,-49.88 -113.25,-73.41 -179.56,-73.41 -162.46,0.96 -254.73,125.94 -255.7,257.62 0,131.69 90.36,254.72 255.7,254.72 72.32,0 129.97,-18.35 183.67,-82.85 2.18,-2.61 2.02,-6.42 -0.35,-8.87l-44.94 -46.09c-13.67,-14.02 -35.13,-15.95 -51.08,-4.57 -28.55,20.35 -59.73,28.5 -89.23,27.02 -67.29,-3.84 -125.93,-58.64 -124.98,-138.42 0.96,-94.22 65.36,-143.24 134.59,-141.3 25.37,0.7 51.79,8.13 75.82,23.03 15.93,9.89 36.2,7.03 48.79,-6.87l46.82 -51.7c2.12,-2.34 2.31,-5.77 0.45,-8.34z"/>
-            <g>
-              <polygon class="sfl0" points="327.73,355.2 491.58,355.2 491.58,520.2 327.73,520.2"/>
-              <polygon class="sfl3" points="327.73,190.19 491.58,190.19 491.58,355.2 327.73,355.2"/>
-              <polygon class="sfl2" points="327.73,25.16 491.58,25.16 491.58,190.19 327.73,190.19"/>
-              <polygon class="sfl3" points="163.85,355.2 327.73,355.2 327.73,520.2 163.85,520.2"/>
-              <polygon class="sfl2" points="0,355.2 163.85,355.2 163.85,520.2 0,520.2"/>
-              <polygon class="sfl2" points="163.85,190.19 327.73,190.19 327.73,355.2 163.85,355.2"/>
-            </g>
-            </g></g>
-          </svg>
-        </div>
+        <div class="sidebar-logo-svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 44" width="100%" height="100%" role="img" aria-label="TelecomPlanner"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M10 32 22 12 34 32Z"/></g><g fill="#fff"><circle cx="10" cy="32" r="5"/><circle cx="22" cy="12" r="5"/><circle cx="34" cy="32" r="5"/></g><text x="48" y="29" fill="#fff" font-family="DM Sans, Inter, Arial, sans-serif" font-size="22" font-weight="600">TelecomPlanner</text></svg></div>
       </div>
-      <div class="sidebar-logo-collapsed">P</div>
+      <div class="sidebar-logo-collapsed">TP</div>
     </div>
   </div>
 
@@ -1943,7 +1921,7 @@
       <a href="/atendimento" class="nav-item {{ request()->is('atendimento*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-headset"></i><span>Atendimento</span></div></a>
       <a href="/manutencao-corretiva" class="nav-item {{ request()->is('manutencao-corretiva*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-tool"></i><span>Manutenção</span></div></a>
       <a href="/ordem-de-servico" class="nav-item {{ request()->is('ordem-de-servico*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-file-check"></i><span>Ordem de serviço</span></div></a>
-      <a href="/certificacao-cemig" class="nav-item {{ request()->is('certificacao-cemig*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-certificate"></i><span>Certificação</span></div></a>
+      <a href="/certificacao-postes" class="nav-item {{ request()->is('certificacao-postes*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-certificate"></i><span>Certificação</span></div></a>
       <a href="/correcao-de-sinal" class="nav-item {{ request()->is('correcao-de-sinal*') ? 'active' : '' }}"><div class="nav-left"><i class="ti ti-wave-sine"></i><span>Correção de sinal</span></div></a>
     </div>
 
@@ -2328,7 +2306,7 @@
     request()->is('atendimento*') => ['categorias' => ['atendimento-cliente', 'atendimento ao cliente'], 'reload' => 'carregarAtendimentos'],
     request()->is('correcao-de-sinal*') => ['categorias' => ['correcao-atenuacao', 'correção de atenuação'], 'reload' => 'carregarCorrecoes'],
     request()->is('manutencao-corretiva*') => ['categorias' => ['manutencao-corretiva', 'manutenção corretiva'], 'reload' => 'carregarManutencoes'],
-    request()->is('certificacao-cemig*') => ['categorias' => ['certificacao-cemig', 'certificação cemig'], 'reload' => 'carregarCertificacoes'],
+    request()->is('certificacao-postes*') => ['categorias' => ['certificacao-postes', 'certificação postes'], 'reload' => 'carregarCertificacoes'],
     request()->is('ordem-de-servico*') => ['categorias' => ['ordem-servico'], 'reload' => 'carregarOrdemServicoDashboard'],
     request()->is('tarefas*') => ['categorias' => ['tarefas'], 'reload' => 'carregarTarefas'],
     request()->is('dashboard*') => ['categorias' => ['tarefas'], 'reload' => 'carregarSuasTarefas'],

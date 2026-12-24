@@ -2,14 +2,12 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Legado: produção usa setor (não coluna cto).
- */
+/** noop: usa a coluna setor. */
 return new class extends Migration
 {
     public function up(): void
     {
-        // noop — coluna cto não existe no banco Hostinger
+        // noop: coluna não usada.
     }
 
     public function down(): void

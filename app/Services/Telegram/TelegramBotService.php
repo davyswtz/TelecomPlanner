@@ -102,9 +102,7 @@ class TelegramBotService
         return $partes !== [] ? $partes : [$texto];
     }
 
-    /**
-     * Menção que notifica: prefere @username; senão link tg://user?id=.
-     */
+    /** Prefere @username; senão tg://user?id=. */
     public static function formatarMencao(int $userId, string $nome, ?string $username = null): string
     {
         $username = ltrim(trim((string) $username), '@');
@@ -158,10 +156,7 @@ class TelegramBotService
         return $this->postMultipart($method, $field, $binario, $nome, $fields);
     }
 
-    /**
-     * Reage a uma mensagem (bots: 1 emoji por mensagem).
-     * Emojis permitidos pela API: ✅ 🚀 👍 🎉 🔥 etc.
-     */
+    /** Reage com um emoji (limite de 1 por bot). */
     public function reagirMensagem(
         int|string $chatId,
         int $messageId,
@@ -190,9 +185,7 @@ class TelegramBotService
         return $this->getJson('getChat', ['chat_id' => $chatId]);
     }
 
-    /**
-     * linked_chat_id do canal (= grupo de discussão) ou do grupo (= canal vinculado).
-     */
+    /** Retorna o chat vinculado (canal ↔ grupo). */
     public function linkedChatId(int|string $chatId): ?int
     {
         $chat = $this->getChat($chatId);
@@ -201,10 +194,7 @@ class TelegramBotService
         return $linked !== null && $linked !== '' ? (int) $linked : null;
     }
 
-    /**
-     * Consome updates antigos e devolve o último update_id.
-     * Chamar ANTES de postar no canal, para o poll seguinte só ver o forward novo.
-     */
+    /** Descarta updates antigos; chamar antes de postar no canal. */
     public function obterUltimoUpdateId(): int
     {
         $last = 0;
@@ -308,9 +298,7 @@ class TelegramBotService
         return null;
     }
 
-    /**
-     * Tenta achar o forward de um post antigo ainda na fila de updates (recuperação).
-     */
+    /** Recupera o forward de um post antigo na fila de updates. */
     public function buscarForwardDiscussaoEmUpdates(
         int|string $channelId,
         int $channelMessageId,
@@ -372,7 +360,7 @@ class TelegramBotService
             return true;
         }
 
-        // Fallback: forward automático do canal (alguns clients só marcam is_automatic_forward).
+        // Fallback: is_automatic_forward.
         if (($msg['is_automatic_forward'] ?? false) === true) {
             $fromChat = $msg['forward_from_chat']['id']
                 ?? $msg['forward_origin']['chat']['id']
@@ -400,7 +388,7 @@ class TelegramBotService
             return;
         }
 
-        // Comentário nativo no canal: reply no grupo de discussão apontando para o post do canal.
+        // Comenta respondendo ao post no grupo de discussão.
         if ($replyToChatId !== null && $replyToChatId !== '' && $replyToChatId !== 0 && $replyToChatId !== '0') {
             $params = [
                 'message_id' => $replyToMessageId,

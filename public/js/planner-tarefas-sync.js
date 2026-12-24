@@ -1,6 +1,4 @@
-/**
- * Sincroniza o kanban de Tarefas entre abas (dashboard ↔ /tarefas).
- */
+/** Sincroniza o kanban de Tarefas entre abas. */
 (function () {
   const STORAGE_KEY = 'planner_tarefa_sync';
   let channel = null;

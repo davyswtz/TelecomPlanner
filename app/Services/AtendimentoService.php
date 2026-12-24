@@ -40,9 +40,7 @@ class AtendimentoService
             ->map(fn (OpTask $item) => $this->normalizarParaExibicao($item));
     }
 
-    /**
-     * Mapeia o status do kanban para os valores legados gravados no banco.
-     */
+    /** Converte o status do kanban para o valor gravado no banco. */
     private function statusParaConsulta(string $status): array
     {
         return match ($status) {

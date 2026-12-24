@@ -14,7 +14,7 @@ return new class extends Migration
 
         Schema::table('tecnicos', function (Blueprint $table) {
             if (! Schema::hasColumn('tecnicos', 'telegram_user_id')) {
-                $table->unsignedBigInteger('telegram_user_id')->nullable()->after('nicon_mention_name');
+                $table->unsignedBigInteger('telegram_user_id')->nullable()->after('erp_mention_name');
                 $table->index('telegram_user_id');
             }
             if (! Schema::hasColumn('tecnicos', 'telegram_username')) {

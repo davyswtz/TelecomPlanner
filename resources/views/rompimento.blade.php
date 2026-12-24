@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Rompimentos — Planner Telecom')
+@section('title', 'Rompimentos — TelecomPlanner')
 @section('page-title', 'Rompimentos')
 @section('btn-label', 'Novo rompimento')
 
@@ -21,7 +21,7 @@
     opacity: 0.55;
     cursor: grabbing;
     transform: scale(1.02) rotate(1deg);
-    box-shadow: 0 10px 28px rgba(22,106,196,0.16);
+    box-shadow: 0 10px 28px rgba(79,70,229,0.16);
     transition: none;
   }
   .kcol-body {
@@ -97,8 +97,8 @@
   .btn-modal:active { transform: scale(0.97); }
   .btn-modal-ghost { border: 1px solid var(--gray-200); background: transparent; color: var(--gray-500); }
   .btn-modal-ghost:hover { background: var(--gray-50); border-color: var(--gray-400); }
-  .btn-modal-primary { border: none; background: #166ac4; color: #fff; font-weight: 500; }
-  .btn-modal-primary:hover { background: #0d5aaa; }
+  .btn-modal-primary { border: none; background: #4f46e5; color: #fff; font-weight: 500; }
+  .btn-modal-primary:hover { background: #3730a3; }
   .btn-modal-danger { border: 1px solid #fecaca; background: #fff; color: #dc2626; font-weight: 500; }
   .btn-modal-danger:hover { background: #fef2f2; border-color: #f87171; }
   .modal-foot-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -128,15 +128,15 @@
   .modal-tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--gray-500); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
   .modal-tab i { font-size: 14px; }
   .modal-tab:hover { color: var(--gray-700); }
-  .modal-tab.active { color: #166ac4; border-bottom-color: #166ac4; }
+  .modal-tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
   .os-tab-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--gray-200); }
   .os-tab-title { font-size: 13px; font-weight: 600; color: var(--gray-700); display: inline-flex; align-items: center; gap: 7px; }
   .os-count-pill { font-size: 11px; font-weight: 600; background: var(--gray-100); color: var(--gray-500); border-radius: 20px; padding: 1px 8px; }
   .os-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; color: var(--gray-400); }
   .os-empty i { font-size: 32px; color: var(--gray-300); }
   .os-empty span { font-size: 12px; }
-  .btn-nova-os { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: var(--radius-sm); border: none; background: #166ac4; color: #fff; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s, transform 0.15s; }
-  .btn-nova-os:hover { background: #0d5aaa; }
+  .btn-nova-os { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: var(--radius-sm); border: none; background: #4f46e5; color: #fff; font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s, transform 0.15s; }
+  .btn-nova-os:hover { background: #3730a3; }
   .btn-nova-os:active { transform: scale(0.97); }
   .os-card { border: 1px solid var(--gray-200); border-left: 3px solid var(--gray-300); border-radius: var(--radius-sm); padding: 10px 12px 10px 13px; margin-bottom: 7px; background: var(--white); transition: box-shadow 0.15s; }
   .os-card:last-child { margin-bottom: 0; }
@@ -148,8 +148,8 @@
   .os-card-tecnico { font-size: 12px; color: var(--gray-500); }
   .os-card-code { font-size: 11px; color: var(--gray-400); font-family: 'Courier New', monospace; margin-left: auto; }
   .btn-edit-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
-  .btn-edit-os:hover { color: #166ac4; background: #eff6ff; }
-  /* Ações do card de OS: editar e excluir ficam agrupadas à direita do título */
+  .btn-edit-os:hover { color: #4f46e5; background: #eff6ff; }
+  /* Ações do card de OS */
   .os-card-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .btn-delete-os { background: transparent; border: none; cursor: pointer; color: var(--gray-300); padding: 3px 4px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; transition: color 0.15s, background 0.15s; }
   .btn-delete-os:hover { color: #dc2626; background: #fef2f2; }
@@ -175,7 +175,7 @@
   .os-field { display: flex; flex-direction: column; gap: 5px; }
   .os-label { font-size: 12px; font-weight: 500; color: var(--gray-500); }
   .os-input { width: 100%; height: 38px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0 10px; font-size: 13px; font-family: inherit; outline: none; background: var(--white); color: var(--gray-950); transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-  .os-input:focus { border-color: #166ac4; box-shadow: 0 0 0 3px rgba(22,106,196,0.12); }
+  .os-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
   @keyframes conteudoEntrada { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
@@ -362,7 +362,7 @@
     <div class="detail-grid">
       <div class="os-field">
         <label class="os-label">Elemento(s)</label>
-        <input type="text" id="input-cto" placeholder="Ex: GVA1210 ou GVA1210, GVA1211" class="os-input"
+        <input type="text" id="input-cto" placeholder="Ex: CTO-CT-001 ou CTO-CT-001, CTO-CT-002" class="os-input"
           oninput="this.value = this.value.toUpperCase(); buscarCTODebounced(this.value, 'input-coords', 'endereco-box', 'input-clientes')"/>
         <p class="input-hint">Com várias caixas, a localização usa sempre a primeira digitada</p>
       </div>
@@ -380,8 +380,8 @@
         <label class="os-label">Região</label>
         <select id="input-regiao" class="os-input">
           <option value="">Selecione...</option>
-          <option>Goval</option>
-          <option>Vale do Aço</option>
+          <option>Centro</option>
+          <option>Norte</option>
           <option>Teste</option>
         </select>
       </div>
@@ -405,14 +405,14 @@
     </div>
 
     <div class="os-field">
-      <label class="os-label">Número da OS (Hubsoft) — opcional</label>
-      <input type="text" id="input-numero-hubsoft" inputmode="numeric" placeholder="Ex: 123456" class="os-input"/>
+      <label class="os-label">Número da OS (ERP) — opcional</label>
+      <input type="text" id="input-numero-erp" inputmode="numeric" placeholder="Ex: 123456" class="os-input"/>
     </div>
 
     <div class="detail-grid-2">
       <div class="os-field">
         <label class="os-label">Coordenadas (opcional)</label>
-        <input id="input-coords" type="text" placeholder="Ex: -18.8517, -41.9494"
+        <input id="input-coords" type="text" placeholder="Ex: -23.5505, -46.6333"
           class="os-input"/>
         <p class="input-hint">Pode digitar manualmente ou deixar em branco</p>
       </div>
@@ -508,7 +508,7 @@
   </div>
 </div>
 
-<!-- Confirmação de exclusão de OS (modal separado da tarefa pai — z-index reutiliza .confirm-excluir-overlay) -->
+<!-- Modal de exclusão de OS -->
 <div id="confirm-excluir-os-overlay" class="confirm-excluir-overlay" style="z-index:120" role="dialog" aria-modal="true" aria-labelledby="confirm-excluir-os-title">
   <div class="confirm-excluir-box">
     <div class="confirm-excluir-icon"><i class="ti ti-alert-triangle"></i></div>
@@ -543,8 +543,8 @@
 
     <select id="filtro-regiao" onchange="aplicarFiltros()" class="filtro-select">
       <option value="">Todas as regiões</option>
-      <option>Goval</option>
-      <option>Vale do Aço</option>
+      <option>Centro</option>
+      <option>Norte</option>
       <option>Teste</option>
     </select>
 
@@ -670,7 +670,7 @@
   let prioridadeSelecionada = 'Média';
   let osDataMap = {};
   let osEditandoId = null;
-  /** ID da OS aguardando confirmação no modal de exclusão (null = nenhuma pendente) */
+  /** OS pendente de exclusão (null = nenhuma) */
   let osExclusaoPendenteId = null;
 
   function debounce(func, delay = 500){
@@ -719,7 +719,7 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
   }
 
 
-  // ─── MODAIS ───
+  // Modais
   window.abrirModal = function() {
     const coords = document.getElementById('input-coords');
     const endereco = document.getElementById('endereco-box');
@@ -732,7 +732,7 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
     document.getElementById('modal-overlay').classList.remove('open');
   }
 
-  // ─── MODAL NOVA OS ───
+  // Modal nova os
   function abrirNovaOS() {
     osEditandoId = null;
     document.getElementById('modal-os-overlay').classList.add('open');
@@ -875,7 +875,7 @@ const aplicarFiltrosDebounce = debounce(aplicarFiltros, 500);
   }
 document.addEventListener('keydown', function(e) {
     if (e.key !== 'Escape') return;
-    // Fecha modais de confirmação na ordem: OS → tarefa pai → detalhe/criar
+    // Fecha na ordem: OS → tarefa → detalhe
     if (document.getElementById('confirm-excluir-os-overlay')?.classList.contains('open')) {
       fecharConfirmacaoExclusaoOs();
       return;
@@ -897,95 +897,19 @@ document.addEventListener('keydown', function(e) {
     }
   });
 
-  // ─── PRIORIDADE ───
+  // Prioridade
   function selecionarPrioridade(btn, nivel) {
     prioridadeSelecionada = nivel;
     window.plannerAtualizarBotoesPrioridade?.(btn.closest('.prioridade-wrap'), nivel);
   }
 
-  // ─── CTOs (JSON) ───
-  // TODO: reativar busca Nicon (mesma rota do buscar-caixa) depois.
-  // const CIDADES_NICON = @json($cidadesNicon ?? []);
-  // const REGIAO_CIDADE_NICON = @json($regiaoCidadeNicon ?? []);
   const CTO_SOURCES = [
-    '/json/cto-gv-viabilidade.json',
-    '/json/cto-ipatinga-viabilidade.json',
+    '/json/cto-centro.json',
+    '/json/cto-norte.json',
   ];
   let CTOs = [];
   let buscarCtoSeq = 0;
 
-  /*
-  function idsCidadesNicon() {
-    return Object.keys(CIDADES_NICON).map(Number).filter(id => id > 0);
-  }
-
-  function obterRegiaoAtiva(campoClientes = null) {
-    const isEdicao = campoClientes === 'campo-clientes';
-    const regiaoEl = isEdicao
-      ? campoValorEl('campo-regiao')
-      : document.getElementById('input-regiao');
-
-    return regiaoEl?.value?.trim() || '';
-  }
-
-  function resolverIdsCidadeNicon(campoClientes = null) {
-    const regiao = obterRegiaoAtiva(campoClientes);
-    const preferida = REGIAO_CIDADE_NICON[regiao] ?? null;
-    const todas = idsCidadesNicon();
-
-    if (preferida && todas.includes(Number(preferida))) {
-      return [Number(preferida), ...todas.filter(id => id !== Number(preferida))];
-    }
-
-    return todas;
-  }
-
-  async function buscarCaixaNiconApi(termo, campoClientes = null) {
-    const token = localStorage.getItem('planner_token');
-    if (!token || !termo || termo.trim().length < 3) return null;
-
-    for (const idCidade of resolverIdsCidadeNicon(campoClientes)) {
-      try {
-        const res = await fetch(
-          `/api/nicon/caixa/resolver?id_cidade=${idCidade}&termo=${encodeURIComponent(termo.trim())}`,
-          {
-            headers: {
-              'Authorization': 'Bearer ' + token,
-              'Accept': 'application/json',
-            },
-          },
-        );
-
-        if (res.status === 404) continue;
-        if (!res.ok) continue;
-
-        const data = await res.json();
-        if (data.caixa) {
-          return { ...data.caixa, id_cidade: idCidade };
-        }
-      } catch (e) {
-        console.warn(`Erro ao resolver caixa no Nicon (cidade ${idCidade}):`, e);
-      }
-    }
-
-    return null;
-  }
-
-  function reprocessarBuscaCtoAtiva() {
-    const inputCriar = document.getElementById('input-cto');
-    if (inputCriar?.value?.trim()) {
-      void buscarCTO(inputCriar.value, 'input-coords', 'endereco-box', 'input-clientes');
-      return;
-    }
-
-    const inputEditar = campoValorEl('campo-cto');
-    if (inputEditar?.value?.trim()) {
-      void buscarCTO(inputEditar.value, 'campo-coordenadas', 'campo-endereco', 'campo-clientes');
-    }
-  }
-
-  window.reprocessarBuscaCtoAtiva = reprocessarBuscaCtoAtiva;
-  */
 
   async function carregarCTOs() {
     for (const url of CTO_SOURCES) {
@@ -1073,7 +997,7 @@ document.addEventListener('keydown', function(e) {
     return CTOs.find(cto => cto.nome && cto.nome.toUpperCase() === chave) || null;
   }
 
-  /** Com várias caixas/setores (ex.: "GVA1210, GVA1211"), usa só a primeira para localização. */
+  /** Com várias caixas, localiza pela primeira. */
   function extrairPrimeiraCaixa(valor) {
     const bruto = String(valor || '').trim().toUpperCase();
     if (!bruto) return '';
@@ -1089,7 +1013,7 @@ document.addEventListener('keydown', function(e) {
   function aplicarCtoJson(encontradaCto, campoCoords, campoEndereco) {
     const elCoords = campoValorEl(campoCoords);
     const novaCoord = `${encontradaCto.lat}, ${encontradaCto.lng}`;
-    // Evita rebuscar endereço se a 1ª caixa (e coords) não mudou ao digitar as demais.
+    // Só rebusca se a 1ª caixa mudar.
     if (elCoords && String(elCoords.value || '').trim() === novaCoord) {
       return;
     }
@@ -1111,15 +1035,11 @@ document.addEventListener('keydown', function(e) {
       const termo = extrairPrimeiraCaixa(valor);
       const seq = ++buscarCtoSeq;
 
-      // Sem termo útil: não apaga coordenadas/endereço digitados manualmente.
+      // Sem termo, mantém o que foi digitado.
       if (termo.length < 3) {
         return;
       }
 
-      // Busca apenas no JSON (Nicon comentado — reativar depois).
-      // const caixaNicon = await buscarCaixaNiconApi(termo, campoClientes);
-      // if (seq !== buscarCtoSeq) return;
-      // if (caixaNicon) { ... }
 
       const encontradaCto = buscarCtoJson(termo);
       if (seq !== buscarCtoSeq) return;
@@ -1138,7 +1058,7 @@ document.addEventListener('keydown', function(e) {
   window.buscarCTO = buscarCTO;
   window.buscarCTODebounced = buscarCTODebounced;
 
-  // Endereço via backend (proxy Nominatim) — evita 429 do browser
+  // Geocodifica no backend para evitar 429.
   async function buscarEndereco(lat, lng, campoEndereco = 'endereco-box') {
     const token = localStorage.getItem('planner_token');
     const coordenada = `${lat}, ${lng}`;
@@ -1206,7 +1126,7 @@ document.addEventListener('keydown', function(e) {
       + tecnicos.map(t => `<option value="${t.nome}">${t.nome}</option>`).join('');
   }
 
-  // ─── EDIÇÃO ───
+  // Edição
   function ativarEdicao() {
     window.plannerDetalheEdicao.mostrarBotoesEdicao();
     window.plannerDetalheEdicao.ativarCampos([
@@ -1223,7 +1143,7 @@ document.addEventListener('keydown', function(e) {
         },
       },
       { id: 'campo-tipo', tipo: 'select', opcoes: ['Rota ramal', 'Backbone', 'Caixa', 'Setor'] },
-      { id: 'campo-regiao', tipo: 'select', opcoes: ['Goval', 'Vale do Aço', 'Teste'] },
+      { id: 'campo-regiao', tipo: 'select', opcoes: ['Centro', 'Norte', 'Teste'] },
       { id: 'campo-clientes', tipo: 'number' },
       {
         id: 'campo-coordenadas',
@@ -1244,18 +1164,10 @@ document.addEventListener('keydown', function(e) {
     // depois que os inputs forem criados no DOM
     setTimeout(() => {
       configurarPreviewClientesAfetadosEdicao();
-      // configurarRegiaoEdicaoBuscaCto(); // Nicon — reativar depois
+      // configurarRegiaoEdicaoBuscaCto(); // ERP — reativar depois
     }, 0);
   }
 
-  /*
-  function configurarRegiaoEdicaoBuscaCto() {
-    const select = campoValorEl('campo-regiao');
-    if (!select || select.dataset.buscaCtoBind === '1') return;
-    select.dataset.buscaCtoBind = '1';
-    select.addEventListener('change', () => reprocessarBuscaCtoAtiva());
-  }
-  */
 
   async function salvarEdicao() {
     const id = document.getElementById('detalhe-conteudo')?.dataset?.id;
@@ -1388,11 +1300,9 @@ document.addEventListener('keydown', function(e) {
     }
   }
 
-  // ─── EXCLUSÃO DE OS ───────────────────────────────────────────────────────
-  // Fluxo: botão lixeira no card → modal de confirmação → DELETE /api/op-tasks/{id}
-  // A tarefa pai (rompimento) permanece; apenas a OS vinculada é removida.
+  // Exclusão de OS (a tarefa pai é mantida).
 
-  /** Abre o modal pedindo confirmação antes de excluir uma OS */
+  /** Pede confirmação para excluir a OS */
   window.abrirConfirmacaoExclusaoOs = function(osId, event) {
     if (event) event.stopPropagation();
     const os = osDataMap[osId];
@@ -1405,13 +1315,13 @@ document.addEventListener('keydown', function(e) {
     document.getElementById('confirm-excluir-os-overlay').classList.add('open');
   };
 
-  /** Cancela a exclusão pendente e fecha o modal */
+  /** Cancela a exclusão */
   function fecharConfirmacaoExclusaoOs() {
     osExclusaoPendenteId = null;
     document.getElementById('confirm-excluir-os-overlay')?.classList.remove('open');
   }
 
-  /** Confirma e executa DELETE na API; recarrega a lista de OS da tarefa pai */
+  /** Exclui a OS e recarrega a lista */
   async function confirmarExclusaoOs() {
     const osId = osExclusaoPendenteId;
     if (!osId) return;
@@ -1466,11 +1376,11 @@ async function carregarOS(rompimentoId) {
 
     const container = document.getElementById('detalhe-tab-os');
 
-    const statusBorder = { 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b', 'em_andamento': '#f59e0b', 'Aberta': '#166ac4' };
+    const statusBorder = { 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b', 'em_andamento': '#f59e0b', 'Aberta': '#4f46e5' };
     const statusBadge  = { 'Finalizada': 'b-baixa', 'Impedimento': 'b-alta', 'Aberta': 'b-aberta', 'aberta': 'b-aberta' };
-    const statusDot    = { 'Aberta': '#166ac4', 'aberta': '#166ac4', 'Em andamento': '#f59e0b', 'em_andamento': '#f59e0b', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444' };
+    const statusDot    = { 'Aberta': '#4f46e5', 'aberta': '#4f46e5', 'Em andamento': '#f59e0b', 'em_andamento': '#f59e0b', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444' };
     const statusOpts   = [
-        { value: 'Aberta',       label: 'Aberta',       cls: 'aberta',     border: '#166ac4' },
+        { value: 'Aberta',       label: 'Aberta',       cls: 'aberta',     border: '#4f46e5' },
         { value: 'Em andamento', label: 'Em andamento', cls: 'andamento',  border: '#f59e0b' },
         { value: 'Finalizada',   label: 'Finalizada',   cls: 'finalizada', border: '#22c55e' },
     ];
@@ -1498,7 +1408,7 @@ async function carregarOS(rompimentoId) {
             </button>
         </div>
         ${lista.map(os => {
-            const border = statusBorder[os.status] || '#166ac4';
+            const border = statusBorder[os.status] || '#4f46e5';
             const badge  = statusBadge[os.status]  || 'b-media';
             const av     = (os.responsavel || '?').trim().split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
             return `
@@ -1571,7 +1481,7 @@ async function carregarOS(rompimentoId) {
       localizacao_texto: normalizarEnderecoSalvar(lerCampoTexto('endereco-box')),
       status:            'Criada',
       categoria:         'rompimentos',
-      numero_os:         document.getElementById('input-numero-hubsoft').value
+      numero_os:         document.getElementById('input-numero-erp').value
     };
 
     const token = localStorage.getItem('planner_token');
@@ -1600,9 +1510,9 @@ async function carregarOS(rompimentoId) {
   carregarCTOs();
   configurarPreviewClientesAfetados();
 
-  // ── Status pills inline das OS ────────────────────────────────────────
+  // Status pills inline das OS
   const statusBadgeMap  = { 'Aberta': 'b-aberta', 'aberta': 'b-aberta', 'Finalizada': 'b-baixa', 'Impedimento': 'b-alta' };
-  const statusBorderMap = { 'Aberta': '#166ac4', 'aberta': '#166ac4', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b' };
+  const statusBorderMap = { 'Aberta': '#4f46e5', 'aberta': '#4f46e5', 'Finalizada': '#22c55e', 'Impedimento': '#ef4444', 'Em andamento': '#f59e0b' };
 
   window.abrirStatusPills = function(osId, e) {
     e.stopPropagation();
@@ -1645,7 +1555,7 @@ async function carregarOS(rompimentoId) {
 
     // Atualiza borda esquerda do card
     const card = wrap.closest('.os-card');
-    if (card) card.style.borderLeftColor = statusBorderMap[novoStatus] || '#166ac4';
+    if (card) card.style.borderLeftColor = statusBorderMap[novoStatus] || '#4f46e5';
 
     // Marca pill ativa
     pills.querySelectorAll('.os-status-pill').forEach(pill => {
@@ -1773,7 +1683,7 @@ window.toggleColuna = toggleColuna;
     return 'Não é possível mover para Em andamento.';
   }
 
-  // ─── HELPERS ───
+  // Helpers
   function esc(valor) {
     if (valor == null || valor === '') return '—';
     return String(valor).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1799,7 +1709,7 @@ window.toggleColuna = toggleColuna;
   }
 
   function badgeRegiao(regiao) {
-    const cls = regiao && regiao.toLowerCase().includes('vale') ? 'b-regiao-va' : 'b-regiao-gv';
+    const cls = regiao && regiao.toLowerCase().includes('norte') ? 'b-regiao-norte' : 'b-regiao-centro';
     return `<span class="badge ${cls}">${esc(regiao || 'Sem região')}</span>`;
   }
 
@@ -1813,7 +1723,7 @@ window.toggleColuna = toggleColuna;
     </div>`;
   }
 
-  // ─── CARREGAR ROMPIMENTOS ───
+  // Carregar rompimentos
   async function buscarColuna(status, limit, offset = 0, filtros = {}) {
     const token = localStorage.getItem('planner_token');
     const params = new URLSearchParams({ status, limit, offset });
@@ -1868,11 +1778,11 @@ async function carregarRompimentos(filtros) {
 
 }
 window.carregarRompimentos = carregarRompimentos;
-  // ─── RENDER CARD ───
+  // Render card
   function renderCard(r) {
     const prioridadeClass = r.prioridade?.toLowerCase() === 'alta' ? 'b-alta'
       : r.prioridade?.toLowerCase() === 'baixa' ? 'b-baixa' : 'b-media';
-    const regiaoClass = r.regiao && r.regiao.toLowerCase().includes('vale') ? 'b-regiao-va' : 'b-regiao-gv';
+    const regiaoClass = r.regiao && r.regiao.toLowerCase().includes('norte') ? 'b-regiao-norte' : 'b-regiao-centro';
 
     return `
     <div class="kcard"
@@ -1892,7 +1802,7 @@ window.carregarRompimentos = carregarRompimentos;
     </div>`;
   }
 
-  // ─── RENDER DETALHE ───
+  // Render detalhe
   function renderDetalhe(r) {
     document.getElementById('detalhe-conteudo').dataset.regiao = r.regiao || '';
     document.getElementById('detalhe-titulo').textContent = r.titulo || 'Rompimento';
@@ -1911,7 +1821,7 @@ window.carregarRompimentos = carregarRompimentos;
           ${campoDetalhe('Região', esc(r.regiao), 1, 'campo-regiao')}
         </div>
         <div class="detail-grid-2">
-          ${campoDetalhe('Número da OS (Hubsoft)', esc(r.numero_os), 1, 'campo-numero-os')}
+          ${campoDetalhe('Número da OS (ERP)', esc(r.numero_os), 1, 'campo-numero-os')}
           ${campoDetalhe('Clientes afetados', esc(r.clientesAfetados ?? '0'), 1, 'campo-clientes')}
         </div>
         <div class="detail-grid-2">
@@ -1994,7 +1904,7 @@ window.carregarRompimentos = carregarRompimentos;
   }
   window.abrirDetalhe = abrirDetalhe;
 
-  // ─── DRAG AND DROP ───
+  // Drag and drop
   function atualizarContadores() {
     ['criada', 'andamento', 'impedimento', 'finalizada'].forEach(col => {
       const body = document.getElementById(`col-${col}`);

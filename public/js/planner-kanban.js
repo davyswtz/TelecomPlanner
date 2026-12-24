@@ -1,7 +1,4 @@
-/**
- * Ações imediatas no kanban após mutação local (exclusão, etc.).
- * Tombstones otimistas + confirmações permanentes (nunca limpas pelo polling).
- */
+/** Atualização otimista do kanban, com tombstones de exclusão. */
 (function () {
   const TOMBSTONE_SESSION_KEY = 'planner_tarefas_excluidas';
   const TOMBSTONE_LOCAL_KEY = 'planner_tarefas_excluidas_ls';

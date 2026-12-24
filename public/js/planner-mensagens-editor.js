@@ -21,7 +21,7 @@ const ICONES_CATEGORIA = {
   'atendimento-cliente': 'ti-headset',
   'correcao-atenuacao': 'ti-antenna-bars-5',
   'manutencao-corretiva': 'ti-tool',
-  'certificacao-cemig': 'ti-certificate',
+  'certificacao-postes': 'ti-certificate',
   'ordem-servico': 'ti-clipboard-list',
 };
 

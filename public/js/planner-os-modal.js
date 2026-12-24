@@ -394,7 +394,7 @@ function renderOsTecnicosTags() {
   }
 
   tags.innerHTML = osTecnicosSelecionados.map((tec) => `
-    <span style="background:#e8f2fc;color:#0c447c;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px">
+    <span style="background:#eef2ff;color:#0c447c;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px">
       ${esc(tec.nome)}
       <i class="ti ti-x" style="font-size:10px;cursor:pointer" data-os-tecnico-remover="${esc(String(tec.id))}"></i>
     </span>`).join('');

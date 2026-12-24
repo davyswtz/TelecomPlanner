@@ -14,8 +14,7 @@ return new class extends Migration
 
         Schema::create('agenda_os', function (Blueprint $table) {
             $table->id();
-            // os_tecnicos.id no banco de produção é bigint assinado (legado Hostinger).
-            $table->bigInteger('os_tecnico_id');
+            $table->unsignedBigInteger('os_tecnico_id');
             $table->foreign('os_tecnico_id')
                 ->references('id')
                 ->on('os_tecnicos')

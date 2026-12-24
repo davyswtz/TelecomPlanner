@@ -20,10 +20,7 @@ class PlannerChangesController extends Controller
         return $this->respostaStats($this->obterStats($categorias), true);
     }
 
-    /**
-     * Long polling: mantém a requisição aberta até detectar mudança ou timeout.
-     * Sem limites externos — usa só o seu MySQL e PHP.
-     */
+    /** Long polling: responde quando há mudança ou no timeout. */
     public function wait(Request $request)
     {
         $categorias = $this->normalizarCategorias($request);

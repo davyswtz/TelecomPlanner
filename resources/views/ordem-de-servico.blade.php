@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ordem de Serviço — Planner Telecom')
+@section('title', 'Ordem de Serviço — TelecomPlanner')
 @section('page-title', 'Ordem de Serviço')
 @section('btn-label', 'Atualizar')
 @section('btn-icon', 'ti-refresh')
@@ -1167,8 +1167,8 @@
     <div class="os-filtros-extra" id="filtros-extra">
       <select id="filtro-regiao" class="os-toolbar-select">
         <option value="">Todas as regiões</option>
-        <option>Goval</option>
-        <option>Vale do Aço</option>
+        <option>Centro</option>
+        <option>Norte</option>
         <option>Teste</option>
       </select>
       <select id="filtro-status" class="os-toolbar-select">

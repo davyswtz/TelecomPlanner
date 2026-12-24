@@ -1,4 +1,4 @@
-ARG APP_IMAGE=planner-tecom:latest
+ARG APP_IMAGE=telecom-planner:latest
 FROM ${APP_IMAGE} AS app
 
 FROM nginx:1.27-alpine

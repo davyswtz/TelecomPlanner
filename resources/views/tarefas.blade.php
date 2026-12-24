@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tarefas — Planner Telecom')
+@section('title', 'Tarefas — TelecomPlanner')
 @section('page-title', 'Tarefas')
 @section('btn-label', 'Criar tarefa')
 
@@ -48,7 +48,7 @@
     opacity: 0.55;
     cursor: grabbing;
     transform: scale(1.02) rotate(1deg);
-    box-shadow: 0 10px 28px rgba(22,106,196,0.16);
+    box-shadow: 0 10px 28px rgba(79,70,229,0.16);
     transition: none;
   }
   .kcol-body {
@@ -122,8 +122,8 @@
   .tarefa-field--descricao { min-width: 0; }
   .tarefa-descricao-mount { width: 100%; min-width: 0; }
   .tarefa-input:focus, .tarefa-textarea:focus {
-    border-color: #166ac4;
-    box-shadow: 0 0 0 3px rgba(22,106,196,0.12);
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
   }
   [data-theme="dark"] .tarefa-input,
   [data-theme="dark"] .tarefa-textarea {
@@ -608,10 +608,10 @@
     }
 
     if (lista.length <= 2) {
-      return lista.map(item => `<span class="badge b-regiao-gv">${esc(item)}</span>`).join('');
+      return lista.map(item => `<span class="badge b-regiao-centro">${esc(item)}</span>`).join('');
     }
 
-    return `<span class="badge b-regiao-gv">${esc(lista[0])}</span><span class="badge b-regiao-gv">+${lista.length - 1}</span>`;
+    return `<span class="badge b-regiao-centro">${esc(lista[0])}</span><span class="badge b-regiao-centro">+${lista.length - 1}</span>`;
   }
 
   function renderCard(t) {

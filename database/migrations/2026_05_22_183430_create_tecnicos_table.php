@@ -2,14 +2,12 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Legado: substituído por os_tecnicos no schema de produção.
- */
+/** Legado: substituída por os_tecnicos. */
 return new class extends Migration
 {
     public function up(): void
     {
-        // noop — ver 2026_06_17_000000_create_hostinger_baseline_schema
+        // noop: ver o schema base.
     }
 
     public function down(): void

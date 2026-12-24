@@ -14,15 +14,15 @@ return new class extends Migration
 
         Schema::table('op_tasks', function (Blueprint $table) {
             if (! Schema::hasColumn('op_tasks', 'telegram_message_id')) {
-                $after = Schema::hasColumn('op_tasks', 'nicon_thread_chat_id')
-                    ? 'nicon_thread_chat_id'
+                $after = Schema::hasColumn('op_tasks', 'erp_thread_chat_id')
+                    ? 'erp_thread_chat_id'
                     : 'chat_thread_key';
                 $table->unsignedBigInteger('telegram_message_id')->nullable()->after($after);
             }
             if (! Schema::hasColumn('op_tasks', 'telegram_topic_id')) {
                 $after = Schema::hasColumn('op_tasks', 'telegram_message_id')
                     ? 'telegram_message_id'
-                    : (Schema::hasColumn('op_tasks', 'nicon_thread_chat_id') ? 'nicon_thread_chat_id' : 'chat_thread_key');
+                    : (Schema::hasColumn('op_tasks', 'erp_thread_chat_id') ? 'erp_thread_chat_id' : 'chat_thread_key');
                 $table->unsignedBigInteger('telegram_topic_id')->nullable()->after($after);
             }
         });

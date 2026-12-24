@@ -1,6 +1,4 @@
-/**
- * Editor de descrição com texto rico, imagens (anexo e Ctrl+V) e exibição segura.
- */
+/** Editor de descrição: texto rico e imagens. */
 const ALLOWED_TAGS = new Set(['P', 'BR', 'DIV', 'IMG']);
 
 function escHtml(texto) {

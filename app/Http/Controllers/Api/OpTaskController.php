@@ -20,9 +20,6 @@ class OpTaskController extends Controller
         private NotificacaoService $notificacoes,
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $limit = min(500, max(1, (int) $request->query('limit', 200)));
@@ -52,15 +49,9 @@ class OpTaskController extends Controller
         return response()->json($resultado);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {}
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -113,9 +104,6 @@ class OpTaskController extends Controller
         return response()->json($opTask->fresh(), 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Request $request, OpTask $opTask)
     {
         if ($opTask->categoria === 'tarefas' && ! $this->usuarioPodeInteragirComTarefa($request, $opTask)) {
@@ -167,18 +155,12 @@ class OpTaskController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(OpTask $opTask)
     {
         
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, OpTask $opTask)
     {
         if ($opTask->categoria === 'tarefas' && ! $this->usuarioPodeInteragirComTarefa($request, $opTask)) {
@@ -202,7 +184,7 @@ class OpTaskController extends Controller
                 $dados = $request->only(['titulo', 'descricao', 'responsavel', 'prazo', 'prioridade', 'status']);
                 $opTask = $this->opTaskService->updateTarefa($opTask, $dados);
             } else {
-                // Nunca aceitar mass assignment de campos protegidos (taskCode, parent, etc.).
+                // Bloqueia mass assignment de campos protegidos.
                 $opTask = $this->opTaskService->updateOpTask(
                     $opTask,
                     OpTask::filtrarEntradaCliente($request->all())
@@ -215,12 +197,7 @@ class OpTaskController extends Controller
         }
     }
 
-    /**
-     * Exclui uma Ordem de Serviço (OpTask).
-     *
-     * Rota: DELETE /api/op-tasks/{opTask}
-     * Usado pelas telas de Rompimento e Troca de Poste na aba "Ordens de Serviço".
-     */
+    /** DELETE /api/op-tasks/{opTask}: exclui uma OS. */
     public function destroy(Request $request, OpTask $opTask)
     {
         if ($opTask->categoria === 'tarefas' && ! $this->usuarioPodeInteragirComTarefa($request, $opTask)) {

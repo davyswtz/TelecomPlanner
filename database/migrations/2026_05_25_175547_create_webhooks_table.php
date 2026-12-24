@@ -2,14 +2,12 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-/**
- * Legado: webhooks ficam em app_config (cfg_key = webhookConfig).
- */
+/** Legado: webhooks ficam em app_config. */
 return new class extends Migration
 {
     public function up(): void
     {
-        // noop — ver 2026_06_17_000000_create_hostinger_baseline_schema
+        // noop: ver o schema base.
     }
 
     public function down(): void

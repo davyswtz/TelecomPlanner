@@ -14,8 +14,8 @@ class Tecnico extends Model
         'username',
         'regiao',
         'google_chat_id',
-        'nicon_user_id',
-        'nicon_mention_name',
+        'erp_user_id',
+        'erp_mention_name',
     ];
 
     public function agenda(): HasMany

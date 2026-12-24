@@ -55,7 +55,7 @@ class OpTaskAnexoService
             throw new \InvalidArgumentException('A imagem deve ter no máximo 5 MB.');
         }
 
-        // Confia no conteúdo real (não no mime informado pelo cliente).
+        // Valida pelo conteúdo, não pelo mime do cliente.
         $mimeDetectado = $this->detectarMimeBinario($binario);
         if ($mimeDetectado === null || ! $this->mimePermitido($mimeDetectado)) {
             throw new \InvalidArgumentException('Formato de imagem não suportado.');
@@ -124,11 +124,11 @@ class OpTaskAnexoService
     }
 
     /**
-     * Binários dos anexos para reenvio no Nicon (upload multipart).
+     * Binários dos anexos para reenvio no ERP (upload multipart).
      *
      * @return array<int, array{nome_arquivo: string, mime_type: string, conteudo: string}>
      */
-    public function listarBinariosParaNicon(OpTask $opTask): array
+    public function listarBinariosParaErp(OpTask $opTask): array
     {
         $limite = max(1, (int) config('planner.anexos_chat.max_imagens_por_mensagem', 10));
 
@@ -154,7 +154,7 @@ class OpTaskAnexoService
     /**
      * @return array{nome_arquivo: string, mime_type: string, conteudo: string}|null
      */
-    public function binarioParaNicon(OpTaskAnexo $anexo): ?array
+    public function binarioParaErp(OpTaskAnexo $anexo): ?array
     {
         $binario = base64_decode((string) $anexo->conteudo_base64, true);
         if ($binario === false || $binario === '') {
@@ -304,9 +304,7 @@ class OpTaskAnexoService
         ]);
     }
 
-    /**
-     * @deprecated rota legada — use /chat-img/{token}
-     */
+    /** @deprecated Use /chat-img/{token}. */
     public function responderArquivoPublicoChat(OpTask $opTask, int $anexoId): Response
     {
         $anexo = $this->buscarAnexo($opTask, $anexoId);

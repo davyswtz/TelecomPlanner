@@ -175,7 +175,7 @@ class OsResumoChatService
             '📊 *RESUMO DE OS*',
             '━━━━━━━━━━━━━━━━━━━━',
             "📋 *Total da Tarefa:* {$total}",
-            "✅ *Finalizadas (NicOn):* {$finalizadas}",
+            "✅ *Finalizadas (ERP):* {$finalizadas}",
         ];
 
         if ($porTecnico !== []) {

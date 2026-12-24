@@ -103,8 +103,8 @@ return [
             'grupo' => 'operacional',
             'statuses' => ['Em andamento', 'Impedimento', 'Finalizada'],
         ],
-        'certificacao-cemig' => [
-            'label' => 'Certificação CEMIG',
+        'certificacao-postes' => [
+            'label' => 'Certificação de Postes',
             'grupo' => 'operacional',
             'statuses' => ['Pendente', 'Em andamento', 'Validação', 'Precisa de adequação', 'Concluído'],
         ],
@@ -118,7 +118,7 @@ return [
 
     'padroes' => [
         'rompimentos' => [
-            'Em andamento' => "🚨 *ROMPIMENTO - {cto}*\n\n🗺️ *Endereço:* {localizacao}\n📍 *Localização inicial:* {coordenadas}\n\n🧾 *OS HubSpot:* {numero_os}\n👥 *Clientes afetados:* {clientes_afetados}\n🆔 {task_code}",
+            'Em andamento' => "🚨 *ROMPIMENTO - {cto}*\n\n🗺️ *Endereço:* {localizacao}\n📍 *Localização inicial:* {coordenadas}\n\n🧾 *Número da OS:* {numero_os}\n👥 *Clientes afetados:* {clientes_afetados}\n🆔 {task_code}",
             'Impedimento' => "🚨 *Alerta: ROMPIMENTO*\n━━━━━━━━━━━━━━━━━━━━\n💻 *Número da OS:* {numero_os}\n📍 *Setor/CTO:* {setor}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n⚡ *Prioridade:* {prioridade}\n👥 *Clientes afetados:* {clientes_afetados}\n📍 *Coordenadas:* {coordenadas}\n📍 *Endereço:* {localizacao}\n🔑 *Código:* {task_code}",
             'Finalizada' => "✅ *Alerta: ROMPIMENTO*\n━━━━━━━━━━━━━━━━━━━━\n💻 *Número da OS:* {numero_os}\n📍 *Setor/CTO:* {setor}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n⚡ *Prioridade:* {prioridade}\n👥 *Clientes afetados:* {clientes_afetados}\n📍 *Coordenadas:* {coordenadas}\n📍 *Endereço:* {localizacao}\n🔑 *Código:* {task_code}\n\n{os_resumo}",
         ],
@@ -154,12 +154,12 @@ return [
             'Impedimento' => "🚨 *Alerta: MANUTENÇÃO CORRETIVA*\n━━━━━━━━━━━━━━━━━━━━\n💻 *Número da OS:* {numero_os}\n📍 *Elemento:* {elemento}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n⚡ *Prioridade:* {prioridade}\n👤 *Responsável:* {responsavel}\n📍 *Coordenadas:* {coordenadas}\n📍 *Endereço:* {localizacao}\n🔑 *Código:* {task_code}",
             'Finalizada' => "✅ *Alerta: MANUTENÇÃO CORRETIVA*\n━━━━━━━━━━━━━━━━━━━━\n💻 *Número da OS:* {numero_os}\n📍 *Elemento:* {elemento}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n⚡ *Prioridade:* {prioridade}\n👤 *Responsável:* {responsavel}\n📍 *Coordenadas:* {coordenadas}\n📍 *Endereço:* {localizacao}\n🔑 *Código:* {task_code}\n\n{os_resumo}",
         ],
-        'certificacao-cemig' => [
-            'Pendente' => "📋 *Alerta: CERTIFICAÇÃO CEMIG*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
-            'Em andamento' => "🔧 *Alerta: CERTIFICAÇÃO CEMIG*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
-            'Validação' => "📋 *Alerta: CERTIFICAÇÃO CEMIG*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
-            'Precisa de adequação' => "🚨 *Alerta: CERTIFICAÇÃO CEMIG*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
-            'Concluído' => "✅ *Alerta: CERTIFICAÇÃO CEMIG*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}\n\n{os_resumo}",
+        'certificacao-postes' => [
+            'Pendente' => "📋 *Alerta: CERTIFICAÇÃO Concessionária*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
+            'Em andamento' => "🔧 *Alerta: CERTIFICAÇÃO Concessionária*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
+            'Validação' => "📋 *Alerta: CERTIFICAÇÃO Concessionária*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
+            'Precisa de adequação' => "🚨 *Alerta: CERTIFICAÇÃO Concessionária*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}",
+            'Concluído' => "✅ *Alerta: CERTIFICAÇÃO Concessionária*\n━━━━━━━━━━━━━━━━━━━━\n📌 *Título:* {titulo}\n📌 *Região:* {regiao}\n🔄 *Status:* {status_anterior} → {status_novo}\n🔑 *Código:* {task_code}\n\n{os_resumo}",
         ],
         'ordem-servico' => [
             'Aberta' => "📋 *Atualização de Ordem de Serviço*\n\n📌 *Nome da OS:* {titulo}\n🔄 *Status da OS:* {status_novo}",

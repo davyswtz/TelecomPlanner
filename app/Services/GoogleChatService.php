@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\OpTask;
 use App\Models\OpTaskAnexo;
-use App\Services\Nicon\NiconChatNotificacaoService;
+use App\Services\Erp\ErpChatNotificacaoService;
 use App\Services\Telegram\TelegramChatNotificacaoService;
 use Illuminate\Support\Facades\Http;
 
@@ -15,7 +15,7 @@ class GoogleChatService
         private MensagemTemplateService $mensagens,
         private OpTaskAnexoService $anexos,
         private OsResumoChatService $osResumo,
-        private NiconChatNotificacaoService $niconChat,
+        private ErpChatNotificacaoService $erpChat,
         private TelegramChatNotificacaoService $telegramChat,
         private TecnicoChatMencaoService $mencoes,
     ) {
@@ -31,8 +31,8 @@ class GoogleChatService
             return;
         }
 
-        // Paralelo ao Google Chat — não remove webhooks; falhas do Nicon/Telegram não bloqueiam.
-        $this->niconChat->enviarNotificacao($rompimento, $mensagem, $statusNovo);
+        // Canais paralelos: falha em um não bloqueia os outros.
+        $this->erpChat->enviarNotificacao($rompimento, $mensagem, $statusNovo);
         $this->telegramChat->enviarNotificacao($rompimento, $mensagem, $statusNovo);
 
         $url = $this->webhooks->resolverUrlPorRegiao($rompimento->regiao);
@@ -41,10 +41,10 @@ class GoogleChatService
             return;
         }
 
-        // Payload interno só para o Nicon — não enviar no webhook Google.
-        unset($mensagem['nicon_anexos']);
+        // Payload interno só para o ERP — não enviar no webhook Google.
+        unset($mensagem['erp_anexos']);
 
-        // Mensagens são montadas com menção Nicon (@Nome); webhook Google recebe <users/ID>.
+        // Google Chat recebe <users/ID> no lugar de @Nome.
         if (isset($mensagem['text']) && is_string($mensagem['text'])) {
             $mensagem['text'] = $this->mencoes->adaptarTextoParaGoogle($mensagem['text']);
         }
@@ -121,9 +121,9 @@ class GoogleChatService
         }
 
         try {
-            $mensagem['nicon_anexos'] = $this->anexos->listarBinariosParaNicon($os);
+            $mensagem['erp_anexos'] = $this->anexos->listarBinariosParaErp($os);
         } catch (\Throwable) {
-            // Google segue com cardsV2; Nicon envia só o texto.
+            // Google segue com cardsV2; ERP envia só o texto.
         }
 
         return $mensagem;
@@ -167,9 +167,9 @@ class GoogleChatService
             ]],
         ];
 
-        $binario = $this->anexos->binarioParaNicon($anexo);
+        $binario = $this->anexos->binarioParaErp($anexo);
         if ($binario !== null) {
-            $mensagem['nicon_anexos'] = [$binario];
+            $mensagem['erp_anexos'] = [$binario];
         }
 
         $this->enviarNotificacao($pai, $mensagem);
@@ -459,7 +459,7 @@ class GoogleChatService
         $caixa = trim($task['cto'] ?? $task['setor'] ?? '') ?: '—';
         $endereco = trim($task['localizacao_texto'] ?? '') ?: '—';
         $coordenadas = CoordenadasChatFormatter::formatar($task['coordenadas'] ?? '');
-        $osHubspot = trim($task['numero_os'] ?? $task['ordem_servico'] ?? '') ?: '—';
+        $osNumero = trim($task['numero_os'] ?? $task['ordem_servico'] ?? '') ?: '—';
         $clientes = trim((string) ($task['clientesAfetados'] ?? '')) !== ''
             ? (string) $task['clientesAfetados']
             : '0';
@@ -472,7 +472,7 @@ class GoogleChatService
                 "🗺️ *Endereço:* {$endereco}",
                 "📍 *Localização inicial:* {$coordenadas}",
                 '',
-                "🧾 *OS HubSpot:* {$osHubspot}",
+                "🧾 *Número da OS:* {$osNumero}",
                 "👥 *Clientes afetados:* {$clientes}",
                 "🆔 {$id}",
             ]),
@@ -485,10 +485,6 @@ class GoogleChatService
         $titulo = trim($task['titulo'] ?? '') ?: '—';
         $localizacao = $this->formatarLocalizacao($task);
         $descricao = trim($task['descricao'] ?? '') ?: '—';
-        // Operador / enviado_por temporariamente desativado
-        // $mencaoService = app(TecnicoChatMencaoService::class);
-        // $operador = $historicoService->operadorInicioAtividade($task) ?? trim((string) ($enviadoPor ?? ''));
-        // $enviado = $operador !== '' ? $mencaoService->mencionar($operador) : '—';
         $duracao = $historicoService->formatarDuracaoAtiva(
             $historicoService->calcularDuracaoAtivaMinutos($task)
         );

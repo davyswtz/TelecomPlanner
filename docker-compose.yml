@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: planner-tecom:latest
+    image: telecom-planner:latest
     container_name: planner_app
     restart: unless-stopped
     env_file:
@@ -20,8 +20,8 @@ services:
       context: .
       dockerfile: docker/nginx/Dockerfile
       args:
-        APP_IMAGE: planner-tecom:latest
-    image: planner-tecom-nginx:latest
+        APP_IMAGE: telecom-planner:latest
+    image: telecom-planner-nginx:latest
     container_name: planner_nginx
     restart: unless-stopped
     ports:

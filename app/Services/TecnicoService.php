@@ -67,10 +67,10 @@ class TecnicoService
     public function regioesEquivalentes(string $regiao): array
     {
         $mapa = [
-            'Goval' => ['Goval', 'Governador Valadares'],
-            'Governador Valadares' => ['Goval', 'Governador Valadares'],
-            'Vale do Aço' => ['Vale do Aço', 'Caratinga'],
-            'Caratinga' => ['Vale do Aço', 'Caratinga'], // legado → Vale do Aço
+            'Centro' => ['Centro', 'Cidade Centro'],
+            'Cidade Centro' => ['Centro', 'Cidade Centro'],
+            'Norte' => ['Norte', 'Sul'],
+            'Sul' => ['Norte', 'Sul'], // legado → Norte
         ];
 
         return $mapa[$regiao] ?? [$regiao];

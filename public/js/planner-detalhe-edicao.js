@@ -1,7 +1,4 @@
-/**
- * Helpers compartilhados para editar campos do modal de detalhe.
- * Usa DOM (não innerHTML com value interpolado) para evitar quebra por aspas/HTML.
- */
+/** Edição de campos no modal via DOM (sem innerHTML). */
 (function () {
   'use strict';
 

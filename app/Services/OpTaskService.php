@@ -258,7 +258,7 @@ class OpTaskService
     {
         $statusAnterior = $opTask->status;
 
-        // Atualização via API nunca pode alterar categoria, parent, taskCode, etc.
+        // A API não altera categoria, parent nem taskCode.
         $dados = OpTask::filtrarEntradaCliente($dados, permitirParent: false, permitirCategoria: false);
 
         if (($opTask->categoria ?? '') === 'ordem-servico' && array_key_exists('responsavel', $dados)) {
@@ -363,15 +363,7 @@ class OpTaskService
         return $status !== '' && ! in_array($status, ['Aberta', 'Criada', 'Pendente'], true);
     }
 
-    /**
-     * Remove uma Ordem de Serviço do banco.
-     *
-     * Regra de negócio: somente OpTasks com categoria "ordem-servico" podem ser
-     * excluídas por este método — evita apagar rompimentos/trocas de poste
-     * acidentalmente via endpoint genérico /api/op-tasks/{id}.
-     *
-     * @throws \InvalidArgumentException quando a tarefa não é uma OS
-     */
+    /** Exclui apenas OS, nunca a tarefa pai. */
     public function deleteOpTask(OpTask $opTask): OpTask
     {
         if ($opTask->categoria !== 'ordem-servico') {
@@ -386,13 +378,12 @@ class OpTaskService
     }
 
     private array $regioes = [
-        'Goval' => 'GV',
-        'goval' => 'GV',
-        'Vale do Aço' => 'VL',
-        'vale do aço' => 'VL',
-        'vale do aco' => 'VL',
-        'Caratinga' => 'VL', // legado: Caratinga integra Vale do Aço
-        'caratinga' => 'VL',
+        'Centro' => 'CT',
+        'centro' => 'CT',
+        'Norte' => 'NT',
+        'norte' => 'NT',
+        'Sul' => 'NT', // legado: integra Norte
+        'sul' => 'NT',
     ];
 
     private array $categorias = [
@@ -401,8 +392,8 @@ class OpTaskService
         'troca de poste'        => 'TRO',
         'otimizacao-rede'       => 'OTM',
         'otimização de rede'    => 'OTM',
-        'certificacao-cemig'    => 'CER',
-        'certificação cemig'    => 'CER',
+        'certificacao-postes'    => 'CER',
+        'certificação postes'    => 'CER',
         'atendimento-cliente'   => 'ATD',
         'atendimento ao cliente'=> 'ATD',
         'manutencao-corretiva'  => 'MAN',

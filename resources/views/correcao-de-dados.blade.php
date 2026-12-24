@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Correção de dados — Planner Telecom')
+@section('title', 'Correção de dados — TelecomPlanner')
 @section('page-title', 'Correção de dados')
 @section('btn-label', 'Novo registro')
 
@@ -73,7 +73,7 @@
   .cd-tecnico-tag {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500;
-    background: #e8f2fc; color: #0c447c;
+    background: #eef2ff; color: #0c447c;
   }
   .cd-tecnico-tag button {
     border: none; background: transparent; color: inherit; cursor: pointer;
@@ -127,7 +127,7 @@
         <option value="otimizacao-rede">Otimização de rede</option>
         <option value="atendimento-cliente">Atendimento</option>
         <option value="manutencao-corretiva">Manutenção</option>
-        <option value="certificacao-cemig">Certificação</option>
+        <option value="certificacao-postes">Certificação</option>
         <option value="correcao-atenuacao">Correção de sinal</option>
       </select>
     </div>
@@ -161,8 +161,8 @@
       <label class="cd-label" for="cd-regiao">Região</label>
       <select id="cd-regiao" class="cd-select">
         <option value="">—</option>
-        <option>Goval</option>
-        <option>Vale do Aço</option>
+        <option>Centro</option>
+        <option>Norte</option>
       </select>
     </div>
 
@@ -248,7 +248,7 @@
       'otimizacao-rede': 'Otimização de rede',
       'atendimento-cliente': 'Atendimento',
       'correcao-atenuacao': 'Correção de sinal',
-      'certificacao-cemig': 'Certificação',
+      'certificacao-postes': 'Certificação',
       'manutencao-corretiva': 'Manutenção',
       'tarefas': 'Tarefas',
     };

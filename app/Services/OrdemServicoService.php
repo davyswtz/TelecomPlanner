@@ -645,7 +645,7 @@ class OrdemServicoService
             "manutencao-corretiva" => "Manutenção",
             "correcao-atenuacao" => "Correção de sinal",
             "troca-etiqueta" => "Troca de etiqueta",
-            "certificacao-cemig" => "Certificação",
+            "certificacao-postes" => "Certificação",
             "qualidade-potencia" => "Qualidade de potência",
             "" => "Sem vínculo",
             default => ucfirst(str_replace("-", " ", $categoria)),
@@ -686,8 +686,8 @@ class OrdemServicoService
                 ->values();
 
             $regioesFixas = collect([
-                "Goval",
-                "Vale do Aço",
+                "Centro",
+                "Norte",
                 "Sem região",
             ]);
 
@@ -746,10 +746,7 @@ class OrdemServicoService
         ];
     }
 
-    /**
-     * Calcula a eficiência diária de uma coleção de OS
-     * Fórmula: (Finalizadas * 100 + Em Andamento * 50) / Total
-     */
+    /** Eficiência = (finalizadas × 100 + em andamento × 50) / total. */
     private function calcularEficienciaPorDia(Collection $os): array
     {
         return $os

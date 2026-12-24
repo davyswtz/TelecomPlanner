@@ -4,10 +4,7 @@ namespace App\Services;
 
 class CoordenadasChatFormatter
 {
-    /**
-     * Formata coordenadas como link clicável no Google Chat.
-     * Suporta uma ou várias coordenadas separadas por " | ".
-     */
+    /** Link clicável; aceita várias coordenadas separadas por " | ". */
     public static function formatar(?string $coordenadas): string
     {
         $texto = trim((string) $coordenadas);
@@ -45,11 +42,8 @@ class CoordenadasChatFormatter
         return 'https://www.google.com/maps?q=' . rawurlencode("{$lat},{$lng}");
     }
 
-    /**
-     * Converte links no formato Google Chat (&lt;url|rótulo&gt;) para Markdown [rótulo](url),
-     * usado pelo Nicon (exibe só as coordenadas, clicáveis).
-     */
-    public static function adaptarLinksParaNicon(string $texto): string
+    /** Converte <url|rótulo> para Markdown. */
+    public static function adaptarLinksParaErp(string $texto): string
     {
         return (string) preg_replace_callback(
             '/<((?:https?:\/\/)[^|>]+)\|([^>]+)>/',
@@ -58,13 +52,7 @@ class CoordenadasChatFormatter
         );
     }
 
-    /**
-     * Adapta texto dos templates (estilo Google/markdown leve) para Telegram HTML:
-     * - &lt;url|rótulo&gt; → &lt;a href="url"&gt;rótulo&lt;/a&gt; (coords clicáveis)
-     * - §§TGUSER{id}|{nome}§§ → menção por ID (tg://user?id=)
-     * - *negrito* → &lt;b&gt; · _itálico_ → &lt;i&gt; · ~tachado~ → &lt;s&gt; · `código` → &lt;code&gt;
-     * - @username Telegram permanece intacto (notifica)
-     */
+    /** Converte o markup do template para HTML do Telegram. */
     public static function adaptarTextoParaTelegram(string $texto): string
     {
         $links = [];
@@ -81,7 +69,7 @@ class CoordenadasChatFormatter
             $texto
         );
 
-        // Protege @username do Telegram (evita _itálico_ quebrar e garante entity "mention").
+        // Evita que "_" do @username vire itálico.
         $texto = (string) preg_replace_callback(
             '/(^|[^\\w])@([A-Za-z][A-Za-z0-9_]{3,31})\\b/',
             static function (array $m) use (&$links): string {

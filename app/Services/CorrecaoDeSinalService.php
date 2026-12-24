@@ -41,9 +41,7 @@ class CorrecaoDeSinalService
             ->map(fn (OpTask $item) => $this->normalizarParaExibicao($item));
     }
 
-    /**
-     * Mapeia o status do kanban para valores legados gravados no banco.
-     */
+    /** Converte o status do kanban para o valor gravado no banco. */
     private function statusParaConsulta(string $status): array
     {
         return match ($status) {
@@ -132,7 +130,7 @@ class CorrecaoDeSinalService
             "Porta: {$porta}",
             "Serial: {$serial}",
             "Sinal RX: {$rxTexto}",
-            $idServico !== '' ? "ID serviço Nicon: {$idServico}" : null,
+            $idServico !== '' ? "ID serviço Erp: {$idServico}" : null,
         ]));
 
         $prioridade = 'Média';
@@ -144,7 +142,7 @@ class CorrecaoDeSinalService
             'titulo' => "Correção sinal — {$nome}",
             'nome_cliente' => $nome,
             'setor' => $caixa,
-            'regiao' => trim((string) ($dados['regiao'] ?? 'Governador Valadares')),
+            'regiao' => trim((string) ($dados['regiao'] ?? 'Cidade Centro')),
             'status' => 'Criada',
             'prioridade' => $prioridade,
             'descricao' => $descricao,

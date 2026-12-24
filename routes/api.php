@@ -3,13 +3,13 @@
 use App\Http\Controllers\Api\AtendimentoController;
 use App\Http\Controllers\Api\AgendaController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CertificacaoCemigController;
+use App\Http\Controllers\Api\CertificacaoPostesController;
 use App\Http\Controllers\Api\CorrecaoDadosController;
 use App\Http\Controllers\Api\CorrecaoDeSinalController;
-use App\Http\Controllers\Api\GeoGridController;
+use App\Http\Controllers\Api\MapaRedeController;
 use App\Http\Controllers\Api\ManutencaoCorretivaController;
 use App\Http\Controllers\Api\MensagemTemplateController;
-use App\Http\Controllers\Api\NiconController;
+use App\Http\Controllers\Api\ErpController;
 use App\Http\Controllers\Api\NotificacaoController;
 use App\Http\Controllers\Api\OpTaskAnexoController;
 use App\Http\Controllers\Api\OpTaskController;
@@ -133,14 +133,14 @@ Route::middleware(["auth:sanctum", "throttle:180,1"])->group(function () {
         "listarOS",
     ]);
     Route::apiResource("correcao-sinal", CorrecaoDeSinalController::class);
-    Route::get("certificacao-cemig/{id}/os", [
-        CertificacaoCemigController::class,
+    Route::get("certificacao-postes/{id}/os", [
+        CertificacaoPostesController::class,
         "listarOS",
     ]);
     Route::apiResource(
-        "certificacao-cemig",
-        CertificacaoCemigController::class,
-    );
+        "certificacao-postes",
+        CertificacaoPostesController::class,
+    )->parameters(["certificacao-postes" => "certificacao_postes"]);
     Route::get("ordem-servico/heatmap", [
         OrdemServicoController::class,
         "heatmap",
@@ -159,22 +159,22 @@ Route::middleware(["auth:sanctum", "throttle:180,1"])->group(function () {
     ])->whereNumber("id");
     Route::get("ordem-servico", [OrdemServicoController::class, "index"]);
     Route::get("usuarios/opcoes", [UsuarioController::class, "opcoes"]);
-    Route::get("nicon/caixas", [NiconController::class, "listarCaixas"]);
-    Route::get("nicon/caixa/resolver", [NiconController::class, "resolverCaixa"]);
-    Route::post("nicon/sinal-caixa", [
-        NiconController::class,
+    Route::get("erp/caixas", [ErpController::class, "listarCaixas"]);
+    Route::get("erp/caixa/resolver", [ErpController::class, "resolverCaixa"]);
+    Route::post("erp/sinal-caixa", [
+        ErpController::class,
         "buscarSinalCaixa",
     ]);
-    Route::post("nicon/sinal-atual-cliente", [
-        NiconController::class,
+    Route::post("erp/sinal-atual-cliente", [
+        ErpController::class,
         "buscarSinalAtualCliente",
     ]);
-    Route::post("geogrid/caixa/buscar", [
-        GeoGridController::class,
+    Route::post("mapa-rede/caixa/buscar", [
+        MapaRedeController::class,
         "buscarCaixa",
     ]);
-    Route::get("geogrid/caixas", [GeoGridController::class, "listarCaixas"]);
-    Route::post("geogrid/itens/mapa", [GeoGridController::class, "mapaItens"]);
+    Route::get("mapa-rede/caixas", [MapaRedeController::class, "listarCaixas"]);
+    Route::post("mapa-rede/itens/mapa", [MapaRedeController::class, "mapaItens"]);
     Route::middleware("permissao:corrigir_dados")->group(function () {
         Route::get("correcao-dados", [CorrecaoDadosController::class, "index"]);
         Route::post("correcao-dados", [

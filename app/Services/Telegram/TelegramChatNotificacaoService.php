@@ -12,12 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Throwable;
 
-/**
- * Telegram canal + comentários nativos (igual Google thread / Nicon):
- * - Tarefa pai → posta no CANAL (guarda telegram_message_id)
- * - OS / updates / anexos → comentário na discussão do post
- * - Tarefas antigas / IDs stale → recria o post pai e ancora a OS no comentário
- */
+/** Tarefa pai vira post no canal; OS e anexos viram comentários. */
 class TelegramChatNotificacaoService
 {
     public function __construct(
@@ -27,7 +22,7 @@ class TelegramChatNotificacaoService
     ) {
     }
 
-    /** @param  array<string, mixed>  $mensagem  Payload no formato Google Chat ({ text, nicon_anexos?, ... }) */
+    /** @param  array<string, mixed>  $mensagem  Payload no formato Google Chat ({ text, erp_anexos?, ... }) */
     public function enviarNotificacao(OpTask $tarefa, array $mensagem, ?string $statusNovo = null): void
     {
         if (! $this->estaAtivo()) {
@@ -52,7 +47,7 @@ class TelegramChatNotificacaoService
         if ($texto !== '') {
             $texto = CoordenadasChatFormatter::adaptarTextoParaTelegram(
                 $this->mencoes->adaptarTextoParaTelegram(
-                    $this->mencoes->adaptarTextoParaNicon($texto)
+                    $this->mencoes->adaptarTextoParaErp($texto)
                 )
             );
         }
@@ -198,8 +193,8 @@ class TelegramChatNotificacaoService
                 return $this->castChatId($id);
             }
 
-            if (in_array($chave, ['goval', 'governador valadares', 'gv'], true)) {
-                foreach (['Goval', 'GOVAL', 'goval', 'Governador Valadares'] as $alias) {
+            if (in_array($chave, ['centro', 'cidade centro', 'ct'], true)) {
+                foreach (['Centro', 'CENTRO', 'centro', 'Cidade Centro'] as $alias) {
                     $id = $porRegiao[$alias] ?? null;
                     if (! $this->chatIdVazio($id)) {
                         return $this->castChatId($id);
@@ -207,8 +202,8 @@ class TelegramChatNotificacaoService
                 }
             }
 
-            if (in_array($chave, ['vale do aço', 'vale do aco', 'vale_do_aco', 'va', 'ipatinga', 'caratinga'], true)) {
-                foreach (['Vale do Aço', 'Vale do Aco', 'VALE_DO_ACO', 'vale do aço'] as $alias) {
+            if (in_array($chave, ['norte', 'norte', 'norte', 'nt', 'cidade norte', 'sul'], true)) {
+                foreach (['Norte', 'Norte', 'NORTE', 'norte'] as $alias) {
                     $id = $porRegiao[$alias] ?? null;
                     if (! $this->chatIdVazio($id)) {
                         return $this->castChatId($id);
@@ -290,7 +285,7 @@ class TelegramChatNotificacaoService
      */
     private function extrairAnexos(array $mensagem): array
     {
-        $anexos = $mensagem['nicon_anexos'] ?? [];
+        $anexos = $mensagem['erp_anexos'] ?? [];
         if (! is_array($anexos) || $anexos === []) {
             return [];
         }
@@ -446,7 +441,7 @@ class TelegramChatNotificacaoService
             ]);
         }
 
-        // Sem forward: abre a thread com reply_parameters e usa esse msg como raiz dos comentários.
+        // Sem forward: cria a raiz com reply_parameters.
         if ($discussionMsgId === null || $discussionMsgId <= 0) {
             try {
                 $seed = $this->telegram->enviarMensagem(

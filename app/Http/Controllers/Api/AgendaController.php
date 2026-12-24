@@ -134,13 +134,13 @@ class AgendaController extends Controller
     {
         $dados = $request->validate([
             'data' => ['nullable', 'date_format:Y-m-d'],
-            'regiao' => ['nullable', 'in:Vale do Aço,Goval'],
+            'regiao' => ['nullable', 'in:Norte,Centro'],
             'visao' => ['nullable', 'in:diaria,semanal'],
             'tecnico_id' => ['nullable', 'integer'],
         ]);
 
         $data = Carbon::createFromFormat('Y-m-d', $dados['data'] ?? now()->toDateString())->startOfDay();
-        $regiao = $dados['regiao'] ?? 'Vale do Aço';
+        $regiao = $dados['regiao'] ?? 'Norte';
         $visao = $dados['visao'] ?? 'diaria';
         $inicio = $visao === 'semanal' ? $data->copy()->startOfWeek() : $data;
         $fim = $visao === 'semanal' ? $inicio->copy()->addDays(6) : $data;

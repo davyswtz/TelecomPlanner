@@ -1,4 +1,4 @@
-# Deploy na Hostinger — Planner Telecom
+# Deploy na Hostinger — TelecomPlanner
 
 Guia para **hospedagem compartilhada Hostinger** (domínio + MySQL, **sem VPS**).
 
@@ -88,7 +88,7 @@ cp deploy/env/hostinger.env.example .env
 Preencha:
 
 - `APP_KEY` — gere com `php artisan key:generate` (SSH) ou copie de ambiente seguro
-- `APP_URL` — URL HTTPS do site (ex.: `https://planner.tecom.com.br`)
+- `APP_URL` — URL HTTPS do site (ex.: `https://planner.exemplo.com.br`)
 - `DB_*` — credenciais do MySQL no hPanel
 - `PUSHER_*` — dados do passo 1
 

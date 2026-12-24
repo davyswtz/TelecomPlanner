@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mensagens — Planner Telecom')
+@section('title', 'Mensagens — TelecomPlanner')
 @section('page-title', 'Mensagens')
 @section('hide-topbar-btn', true)
 

@@ -31,9 +31,9 @@ class OpTask extends Model
         'correção de atenuação',
     ];
 
-    public const CATEGORIAS_CERTIFICACAO_CEMIG = [
-        'certificacao-cemig',
-        'certificação cemig',
+    public const CATEGORIAS_CERTIFICACAO_Concessionária = [
+        'certificacao-postes',
+        'certificação postes',
     ];
 
     public const CATEGORIAS_MANUTENCAO_CORRETIVA = [
@@ -71,8 +71,8 @@ class OpTask extends Model
         'historico',
         'active_duration_minutes',
         'chat_thread_key',
-        'nicon_mensagem_raiz_id',
-        'nicon_thread_chat_id',
+        'erp_mensagem_raiz_id',
+        'erp_thread_chat_id',
         'nome_cliente',
         'protocolo',
         'ordem_servico',
@@ -254,7 +254,7 @@ class OpTask extends Model
         }
 
         if (array_key_exists('descricao', $filtrados) && is_string($filtrados['descricao'])) {
-            // Limite defensivo contra payloads enormes (ex.: base64 em descrição).
+            // Limita payloads grandes (base64).
             $filtrados['descricao'] = mb_substr($filtrados['descricao'], 0, 200_000);
         }
 
@@ -288,9 +288,7 @@ class OpTask extends Model
             ->whereNull('parent_task_id');
     }
 
-    /**
-     * Busca all-in-one: código, título, setor/elemento, cliente, nº OS, descrição ou ID.
-     */
+    /** Busca por código, título, cliente, nº da OS, descrição ou ID. */
     public function scopeBuscaTexto(Builder $query, ?string $termo): Builder
     {
         $termo = trim((string) $termo);
@@ -363,9 +361,9 @@ class OpTask extends Model
         return $this->isTarefaPaiOf(self::CATEGORIAS_CORRECAO_SINAL);
     }
 
-    public function isCertificacaoCemigPai(): bool
+    public function isCertificacaoPostesPai(): bool
     {
-        return $this->isTarefaPaiOf(self::CATEGORIAS_CERTIFICACAO_CEMIG);
+        return $this->isTarefaPaiOf(self::CATEGORIAS_CERTIFICACAO_Concessionária);
     }
 
     public function isManutencaoCorretivaPai(): bool

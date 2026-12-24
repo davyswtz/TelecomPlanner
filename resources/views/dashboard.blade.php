@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — Planner Telecom')
+@section('title', 'Dashboard — TelecomPlanner')
 @section('page-title', 'Dashboard')
 @section('hide-topbar-btn')
 @endsection
@@ -93,7 +93,7 @@
   .starefa-item--finalizar::before { background: var(--green); }
   .starefa-item:hover {
     border-color: var(--blue-200);
-    box-shadow: 0 4px 14px rgba(22, 106, 196, 0.08);
+    box-shadow: 0 4px 14px rgba(79,70,229, 0.08);
     transform: translateY(-1px);
   }
   .starefa-item-main {
@@ -371,7 +371,7 @@
     margin-left: -6px;
     margin-top: -6px;
     border-radius: 50% 50% 50% 0;
-    background: #166ac4;
+    background: #4f46e5;
     border: 2px solid #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     transform: rotate(-45deg);
@@ -414,15 +414,15 @@
           <div class="metric-label">Criadas</div>
           <div class="metric-icon mi-blue"><i class="ti ti-list"></i></div>
         </div>
-        <div class="metric-value">91</div>
-        <div class="metric-sub"><span class="up">+28 hoje</span> &middot; 692 no pipeline</div>
+        <div class="metric-value" id="m-criadas">—</div>
+        <div class="metric-sub"><span class="up" id="m-criadas-hoje"></span> &middot; <span id="m-total"></span> no total</div>
       </div>
       <div class="metric-card">
         <div class="metric-top">
           <div class="metric-label">Em andamento</div>
           <div class="metric-icon mi-amber"><i class="ti ti-loader"></i></div>
         </div>
-        <div class="metric-value">67</div>
+        <div class="metric-value" id="m-andamento">—</div>
         <div class="metric-sub">em execução agora</div>
       </div>
       <div class="metric-card">
@@ -430,7 +430,7 @@
           <div class="metric-label">Impedimentos</div>
           <div class="metric-icon mi-red"><i class="ti ti-alert-triangle"></i></div>
         </div>
-        <div class="metric-value">7</div>
+        <div class="metric-value" id="m-impedimentos">—</div>
         <div class="metric-sub"><span class="down">atenção necessária</span></div>
       </div>
       <div class="metric-card">
@@ -438,8 +438,8 @@
           <div class="metric-label">Finalizadas</div>
           <div class="metric-icon mi-green"><i class="ti ti-circle-check"></i></div>
         </div>
-        <div class="metric-value">532</div>
-        <div class="metric-sub"><span class="up">+12 hoje</span> &middot; este mês</div>
+        <div class="metric-value" id="m-finalizadas">—</div>
+        <div class="metric-sub"><span class="up" id="m-finalizadas-hoje"></span></div>
       </div>
     </div>
 
@@ -476,19 +476,19 @@
         </div>
         <div class="region-list">
           <div class="region-row">
-            <div class="region-name">Goval</div>
-            <div class="region-bar-wrap"><div class="region-bar" id="region-bar-goval" style="width:100%"></div></div>
-            <div class="region-n" id="region-n-goval">—</div>
+            <div class="region-name">Centro</div>
+            <div class="region-bar-wrap"><div class="region-bar" id="region-bar-centro" style="width:0"></div></div>
+            <div class="region-n" id="region-n-centro">—</div>
           </div>
           <div class="region-row">
-            <div class="region-name">Vale do Aço</div>
-            <div class="region-bar-wrap"><div class="region-bar" style="width:67%"></div></div>
-            <div class="region-n">84</div>
+            <div class="region-name">Norte</div>
+            <div class="region-bar-wrap"><div class="region-bar" id="region-bar-norte" style="width:0"></div></div>
+            <div class="region-n" id="region-n-norte">—</div>
           </div>
           <div class="region-row">
             <div class="region-name">N/D</div>
-            <div class="region-bar-wrap"><div class="region-bar" style="width:2%"></div></div>
-            <div class="region-n">3</div>
+            <div class="region-bar-wrap"><div class="region-bar" id="region-bar-nd" style="width:0"></div></div>
+            <div class="region-n" id="region-n-nd">—</div>
           </div>
         </div>
       </div>
@@ -561,7 +561,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
-  const MAPA_CENTER = [-18.8517, -41.9494];
+  const MAPA_CENTER = [-23.5505, -46.6333];
   const MAPA_ZOOM = 11;
   const MAP_TILES = {
     light: {
@@ -575,7 +575,7 @@
     },
   };
   let mapaExpandido = null;
-  let caixasGeoGrid = [];
+  let caixasMapaRede = [];
   const camadasCaixasPorMapa = new WeakMap();
 
   function mapaEmModoEscuro() {
@@ -600,8 +600,8 @@
   function atualizarMapasPorTema() {
     aplicarTilesAoMapa(mapaPreview);
     if (mapaExpandido) aplicarTilesAoMapa(mapaExpandido);
-    plotarCaixasNoMapa(mapaPreview, caixasGeoGrid);
-    if (mapaExpandido) plotarCaixasNoMapa(mapaExpandido, caixasGeoGrid);
+    plotarCaixasNoMapa(mapaPreview, caixasMapaRede);
+    if (mapaExpandido) plotarCaixasNoMapa(mapaExpandido, caixasMapaRede);
   }
 
   window.addEventListener('planner-theme-change', atualizarMapasPorTema);
@@ -652,18 +652,14 @@
     camadasCaixasPorMapa.set(map, cluster);
   }
 
-  function atualizarContadorGoval(total) {
-    const el = document.getElementById('region-n-goval');
-    if (el) el.textContent = String(total);
-  }
 
-  async function carregarCaixasGeoGrid() {
+  async function carregarCaixasMapaRede() {
     const loading = document.getElementById('mapa-caixas-loading');
     if (loading) loading.style.display = 'flex';
 
     const token = localStorage.getItem('planner_token');
     try {
-      const response = await fetch('/api/geogrid/caixas', {
+      const response = await fetch('/api/mapa-rede/caixas', {
         headers: {
           Authorization: 'Bearer ' + token,
           Accept: 'application/json',
@@ -675,14 +671,13 @@
         throw new Error(data.message || 'Erro ao carregar caixas.');
       }
 
-      caixasGeoGrid = Array.isArray(data.caixas) ? data.caixas : [];
-      plotarCaixasNoMapa(mapaPreview, caixasGeoGrid);
+      caixasMapaRede = Array.isArray(data.caixas) ? data.caixas : [];
+      plotarCaixasNoMapa(mapaPreview, caixasMapaRede);
       if (mapaExpandido) {
-        plotarCaixasNoMapa(mapaExpandido, caixasGeoGrid);
+        plotarCaixasNoMapa(mapaExpandido, caixasMapaRede);
       }
-      atualizarContadorGoval(data.total_com_coordenadas ?? caixasGeoGrid.length);
     } catch (err) {
-      console.warn('Mapa de calor — caixas GeoGrid:', err.message || err);
+      console.warn('Mapa de calor — caixas MapaRede:', err.message || err);
     } finally {
       if (loading) loading.style.display = 'none';
     }
@@ -700,7 +695,7 @@
 
   const mapaPreview = criarMapa('mapa-calor');
   window.mapaLeaflet = mapaPreview;
-  carregarCaixasGeoGrid();
+  carregarCaixasMapaRede();
 
   window.abrirMapaExpandido = function () {
     document.getElementById('mapa-expandido-overlay').classList.add('open');
@@ -708,7 +703,7 @@
     requestAnimationFrame(() => {
       if (!mapaExpandido) {
         mapaExpandido = criarMapa('mapa-calor-expandido');
-        plotarCaixasNoMapa(mapaExpandido, caixasGeoGrid);
+        plotarCaixasNoMapa(mapaExpandido, caixasMapaRede);
       }
 
       mapaExpandido.setView(mapaPreview.getCenter(), mapaPreview.getZoom());
@@ -1154,6 +1149,46 @@
       return !tarefaEstaFinalizada(t.status);
     });
   }
+
+  /** Cards e barras por região calculados a partir das tarefas. */
+  async function carregarIndicadores() {
+    const token = localStorage.getItem('planner_token');
+    if (!token) return;
+
+    const response = await fetch('/api/op-tasks?limit=500', {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+    });
+    if (!response.ok) return;
+
+    const tarefas = await response.json();
+    const hoje = new Date().toLocaleDateString('en-CA');
+    const fechada = (t) => ['Finalizada', 'Concluída'].includes(t.status);
+    const escrever = (id, valor) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = valor;
+    };
+
+    escrever('m-criadas', tarefas.filter((t) => ['Criada', 'Aberta'].includes(t.status)).length);
+    escrever('m-andamento', tarefas.filter((t) => t.status === 'Em andamento').length);
+    escrever('m-impedimentos', tarefas.filter((t) => t.status === 'Impedimento').length);
+    escrever('m-finalizadas', tarefas.filter(fechada).length);
+    escrever('m-total', tarefas.length);
+    escrever('m-criadas-hoje', `+${tarefas.filter((t) => String(t.criadaEm || '').startsWith(hoje)).length} hoje`);
+    escrever('m-finalizadas-hoje', `+${tarefas.filter((t) => fechada(t) && String(t.updated_at || '').startsWith(hoje)).length} hoje`);
+
+    const regioes = { centro: 0, norte: 0, nd: 0 };
+    tarefas.filter((t) => !fechada(t)).forEach((t) => {
+      const chave = String(t.regiao || '').toLowerCase();
+      regioes[chave in regioes ? chave : 'nd'] += 1;
+    });
+    const maior = Math.max(1, ...Object.values(regioes));
+    Object.entries(regioes).forEach(([chave, total]) => {
+      escrever(`region-n-${chave}`, total);
+      const barra = document.getElementById(`region-bar-${chave}`);
+      if (barra) barra.style.width = `${(total / maior) * 100}%`;
+    });
+  }
+  document.addEventListener('DOMContentLoaded', carregarIndicadores);
 
   async function carregarSuasTarefas() {
     const container = document.getElementById('suas-tarefas-body');

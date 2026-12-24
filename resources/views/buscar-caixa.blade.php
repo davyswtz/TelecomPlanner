@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buscar caixa — Planner Telecom')
+@section('title', 'Buscar caixa — TelecomPlanner')
 @section('page-title', 'Buscar caixa')
 @section('hide-topbar-btn', true)
 
@@ -194,94 +194,14 @@
     .caixa-filtros { grid-template-columns: 1fr; }
   }
 
-  .caixa-beta-modal-body {
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
-  }
-  .caixa-beta-modal-icon {
-    width: 64px; height: 64px; border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
-    color: var(--blue-600); display: flex; align-items: center; justify-content: center;
-    font-size: 30px; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
-  }
-  .caixa-beta-modal-kicker {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    color: #ca8a04;
-  }
-  .caixa-beta-modal-title {
-    font-size: 22px; font-weight: 700; color: var(--gray-950); line-height: 1.2; margin: 0;
-  }
-  .caixa-beta-modal-feature {
-    font-size: 15px; font-weight: 600; color: var(--blue-600); margin: 0;
-  }
-  .caixa-beta-modal-text {
-    font-size: 13px; color: var(--gray-600); line-height: 1.55; margin: 0; max-width: 420px;
-  }
-  .caixa-beta-modal-obs {
-    width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
-    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
-    font-size: 12px; line-height: 1.5; text-align: left;
-  }
-  .caixa-beta-modal-obs strong { display: block; margin-bottom: 4px; font-size: 12px; }
-  [data-theme="dark"] .caixa-beta-modal-icon {
-    background: linear-gradient(135deg, #1e3a5f 0%, #1f2937 100%);
-    color: #60a5fa;
-  }
-  [data-theme="dark"] .caixa-beta-modal-obs {
-    background: rgba(146, 64, 14, 0.15); border-color: rgba(251, 191, 36, 0.35); color: #fbbf24;
-  }
-  .caixa-beta-modal-foot {
-    justify-content: center;
-  }
-  .caixa-beta-modal-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 160px;
-    height: 40px;
-    padding: 0 20px;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: #166ac4;
-    color: #fff;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .caixa-beta-modal-btn:hover { background: #0d5aaa; }
 </style>
 @endsection
 
 @section('content')
-<div id="modal-buscar-caixa-beta" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="caixa-beta-modal-title">
-  <div class="modal-box" style="max-width: 460px;">
-    <div class="modal-body caixa-beta-modal-body">
-      <div class="caixa-beta-modal-icon" aria-hidden="true">
-        <i class="ti ti-box"></i>
-      </div>
-      <div class="caixa-beta-modal-kicker">Função nova desbloqueada</div>
-      <h2 class="caixa-beta-modal-title" id="caixa-beta-modal-title">Buscar caixa</h2>
-      <p class="caixa-beta-modal-text">
-        Consulte clientes e sinais RX de uma caixa direto do Nicon, sem sair do Planner.
-      </p>
-      <div class="caixa-beta-modal-obs">
-        <strong>Observação — versão beta</strong>
-        Esta funcionalidade está em fase de testes. Os resultados podem demorar ou variar conforme a resposta do Nicon.
-      </div>
-    </div>
-    <div class="modal-foot caixa-beta-modal-foot">
-      <button type="button" class="caixa-beta-modal-btn" id="btn-fechar-beta-caixa">
-        Entendi
-      </button>
-    </div>
-  </div>
-</div>
-
 <div class="caixa-page">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Consulta Nicon <span class="caixa-badge caixa-badge--muted" style="margin-left:6px;font-size:10px;vertical-align:middle;">Beta</span></span>
+      <span class="card-title">Consulta ERP</span>
       <span class="card-action" id="caixa-status-label">Informe cidade e caixa</span>
     </div>
     <form class="caixa-filtros" id="form-buscar-caixa">
@@ -289,14 +209,14 @@
         <label class="caixa-label" for="caixa-cidade">Cidade</label>
         <select id="caixa-cidade" class="caixa-select" required>
           <option value="">Selecione...</option>
-          @foreach($cidadesNicon as $id => $nome)
+          @foreach($cidadesErp as $id => $nome)
             <option value="{{ $id }}">{{ $nome }}</option>
           @endforeach
         </select>
       </div>
       <div class="caixa-campo">
         <label class="caixa-label" for="caixa-nome">Caixa</label>
-        <input id="caixa-nome" class="caixa-input" type="text" placeholder="Ex.: p1209, P1209_P12 ou Caixa-P1209_P12" required autocomplete="off">
+        <input id="caixa-nome" class="caixa-input" type="text" placeholder="Ex.: CTO-CT-001" required autocomplete="off">
       </div>
       <button type="submit" class="caixa-btn" id="btn-buscar-caixa">
         <i class="ti ti-search" id="btn-buscar-caixa-icon"></i>
@@ -304,7 +224,7 @@
       </button>
     </form>
     <div class="caixa-help">
-      Busca os clientes da caixa no Nicon (Governador Valadares ou Ipatinga) e consulta o sinal RX de cada cliente individualmente. Se vier vazio ou 0 dBm, a consulta é repetida automaticamente uma vez; se ainda assim não retornar, use o botão ↻ na linha.
+      Busca os clientes da caixa no ERP (Cidade Centro ou Cidade Norte) e consulta o sinal RX de cada cliente individualmente. Se vier vazio ou 0 dBm, a consulta é repetida automaticamente uma vez; se ainda assim não retornar, use o botão ↻ na linha.
     </div>
     <div class="caixa-resumo" id="caixa-resumo" hidden></div>
     <div class="caixa-table-wrap" id="caixa-resultado-wrap">
@@ -322,18 +242,8 @@
     window.location.replace('/login');
   }
 
-  const modalBeta = document.getElementById('modal-buscar-caixa-beta');
-  const btnFecharBeta = document.getElementById('btn-fechar-beta-caixa');
 
-  function abrirModalBeta() {
-    if (!modalBeta) return;
-    modalBeta.classList.add('open');
-  }
 
-  function fecharModalBeta() {
-    if (!modalBeta) return;
-    modalBeta.classList.remove('open');
-  }
 
   const form = document.getElementById('form-buscar-caixa');
   const btn = document.getElementById('btn-buscar-caixa');
@@ -494,7 +404,7 @@
     btn.disabled = ativo;
     btnIcon.className = ativo ? 'ti ti-loader-2 spin' : 'ti ti-search';
     btnText.textContent = ativo ? 'Buscando...' : 'Buscar';
-    statusLabel.textContent = ativo ? 'Consultando Nicon...' : 'Informe cidade e caixa';
+    statusLabel.textContent = ativo ? 'Consultando ERP...' : 'Informe cidade e caixa';
   }
 
   function renderErro(mensagem) {
@@ -643,7 +553,7 @@
       .trim();
   }
 
-  /** Classifica status do serviço Nicon (Habilitado, Suspenso, etc.). */
+  /** Classifica status do serviço ERP (Habilitado, Suspenso, etc.). */
   function classificarStatusServico(statusServico) {
     const t = normalizarTextoStatus(statusServico);
     if (!t || t === '-') return { key: 'unknown', label: statusServico || '—' };
@@ -872,7 +782,7 @@
     linha.className = `caixa-row--${linhaKey}`;
 
     const celulas = linha.querySelectorAll('td');
-    // Coluna Conexão (índice 3) muda com o sinal (Online / Alarme / Atenção).
+    // Atualiza a coluna Conexão conforme o sinal.
     if (celulas[3]) {
       celulas[3].innerHTML = renderBadgeStatus(conexao.key, conexao.label);
     }
@@ -937,7 +847,7 @@
       payload.serial = cliente.serial;
     }
 
-    const response = await fetch('/api/nicon/sinal-atual-cliente', {
+    const response = await fetch('/api/erp/sinal-atual-cliente', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token(),
@@ -1108,7 +1018,7 @@
       return;
     }
 
-    const regiao = cidadeSelect?.options[cidadeSelect.selectedIndex]?.text || 'Governador Valadares';
+    const regiao = cidadeSelect?.options[cidadeSelect.selectedIndex]?.text || 'Cidade Centro';
     const botao = document.querySelector(`[data-criar-correcao="${idClienteServico}"]`);
 
     if (botao) {
@@ -1162,8 +1072,8 @@
     }
   }
 
-  async function requestNicon(payload, signal = null) {
-    const response = await fetch('/api/nicon/sinal-caixa', {
+  async function requestErp(payload, signal = null) {
+    const response = await fetch('/api/erp/sinal-caixa', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token(),
@@ -1200,7 +1110,7 @@
     resumo.hidden = true;
 
     try {
-      const data = await requestNicon({
+      const data = await requestErp({
         id_cidade: Number(idCidade),
         caixa,
         completar_sinais: false,
@@ -1218,7 +1128,7 @@
 
       void buscarSinaisClientePorCliente(clientes, caixa);
     } catch (error) {
-      renderErro(error.message || 'Falha ao consultar o Nicon.');
+      renderErro(error.message || 'Falha ao consultar o ERP.');
       statusLabel.textContent = 'Erro na busca';
     } finally {
       setLoading(false);
@@ -1272,16 +1182,8 @@
 
   const estadoRestaurado = restaurarEstadoBusca();
   if (estadoRestaurado) {
-    fecharModalBeta();
   } else {
-    abrirModalBeta();
   }
 
-  btnFecharBeta?.addEventListener('click', fecharModalBeta);
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modalBeta?.classList.contains('open')) {
-      fecharModalBeta();
-    }
-  });
 </script>
 @endsection

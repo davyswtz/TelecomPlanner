@@ -29,8 +29,8 @@ Route::get('/agenda', function () {
 
 Route::get('/rompimento', function () {
     return view('rompimento', [
-        'cidadesNicon' => config('services.nicon.cidades', []),
-        'regiaoCidadeNicon' => config('services.nicon.regiao_cidade', []),
+        'cidadesErp' => config('services.erp.cidades', []),
+        'regiaoCidadeErp' => config('services.erp.regiao_cidade', []),
     ]);
 });
 
@@ -58,8 +58,8 @@ Route::get('/manutencao-corretiva', function () {
     return view('manutencao-corretiva');
 });
 
-Route::get('/certificacao-cemig', function () {
-    return view('certificacao-cemig');
+Route::get('/certificacao-postes', function () {
+    return view('certificacao-postes');
 });
 
 Route::get('/ordem-de-servico', function () {
@@ -84,6 +84,6 @@ Route::get('/mensagens', function () {
 
 Route::get('/buscar-caixa', function () {
     return view('buscar-caixa', [
-        'cidadesNicon' => config('services.nicon.cidades', []),
+        'cidadesErp' => config('services.erp.cidades', []),
     ]);
 });

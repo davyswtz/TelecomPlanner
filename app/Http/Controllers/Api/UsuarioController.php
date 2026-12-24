@@ -20,8 +20,8 @@ class UsuarioController extends Controller
     private const DEFAULT_ITERATIONS = 200000;
 
     private const REGIOES_TECNICO = [
-        'Governador Valadares',
-        'Vale do Aço',
+        'Cidade Centro',
+        'Norte',
     ];
 
     public function __construct(
@@ -113,7 +113,7 @@ class UsuarioController extends Controller
             'cargo.required' => 'Selecione o cargo do usuário.',
             'cargo.in' => 'Selecione um cargo válido.',
             'regiao.required' => 'Selecione a região do técnico.',
-            'regiao.in' => 'Selecione Governador Valadares ou Vale do Aço.',
+            'regiao.in' => 'Selecione Cidade Centro ou Norte.',
         ]);
 
         if ($dados['funcao'] === 'tecnico') {
@@ -177,7 +177,7 @@ class UsuarioController extends Controller
             'cargo.required' => 'Selecione o cargo do usuário.',
             'cargo.in' => 'Selecione um cargo válido.',
             'regiao.required' => 'Selecione a região do técnico.',
-            'regiao.in' => 'Selecione Governador Valadares ou Vale do Aço.',
+            'regiao.in' => 'Selecione Cidade Centro ou Norte.',
         ]);
 
         $usuarioLogado = $request->user()?->username;

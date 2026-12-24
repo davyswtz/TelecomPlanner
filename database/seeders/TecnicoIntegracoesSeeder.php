@@ -7,16 +7,12 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Vincula técnicos aos IDs de usuário no Google Chat, Nicon e Telegram.
- *
- * Os dados ficam em database/seeders/data/tecnicos.json (fora do Git).
- * Modelo: database/seeders/data/tecnicos.example.json
- *
- * Uso: php artisan db:seed --class=TecnicoIntegracoesSeeder
+ * Vincula técnicos aos IDs de chat.
+ * Dados: database/seeders/data/tecnicos.json (fora do Git).
  */
 class TecnicoIntegracoesSeeder extends Seeder
 {
-    private const CAMPOS = ['google_chat_id', 'nicon_user_id', 'nicon_mention_name', 'telegram_user_id'];
+    private const CAMPOS = ['google_chat_id', 'erp_user_id', 'erp_mention_name', 'telegram_user_id'];
 
     public function run(): void
     {

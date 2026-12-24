@@ -1,6 +1,4 @@
-/**
- * Evita que reloads concorrentes (polling + exclusão manual) sobrescrevam a UI com dados antigos.
- */
+/** Impede que reloads concorrentes sobrescrevam a UI. */
 (function () {
   let generation = 0;
 

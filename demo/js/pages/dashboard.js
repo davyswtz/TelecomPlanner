@@ -1,0 +1,1356 @@
+(() => {
+  // demo/js/planner-descricao-editor.js
+  var ALLOWED_TAGS = /* @__PURE__ */ new Set(["P", "BR", "DIV", "IMG"]);
+  function escHtml(texto) {
+    return String(texto ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pareceHtml(valor) {
+    return /<img[\s>]/i.test(valor) || /<\/(p|div|br)\s*>/i.test(valor) || /<br\s*\/?>/i.test(valor);
+  }
+  function sanitizeDescricaoHtml(html) {
+    if (!html) return "";
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
+    function limparNo(no) {
+      const filhos = [...no.childNodes];
+      for (const filho of filhos) {
+        if (filho.nodeType !== Node.ELEMENT_NODE) continue;
+        if (!ALLOWED_TAGS.has(filho.tagName)) {
+          while (filho.firstChild) no.insertBefore(filho.firstChild, filho);
+          no.removeChild(filho);
+          continue;
+        }
+        if (filho.tagName === "IMG") {
+          const src = filho.getAttribute("src") || "";
+          if (!/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src)) {
+            no.removeChild(filho);
+            continue;
+          }
+          [...filho.attributes].forEach((attr) => {
+            if (attr.name !== "src") filho.removeAttribute(attr.name);
+          });
+          filho.setAttribute("alt", "Imagem");
+        } else {
+          [...filho.attributes].forEach((attr) => filho.removeAttribute(attr.name));
+        }
+        limparNo(filho);
+      }
+    }
+    limparNo(doc.body);
+    return doc.body.innerHTML.trim();
+  }
+  function renderDescricaoView(valor) {
+    if (valor == null || String(valor).trim() === "") return "\u2014";
+    const bruto = String(valor).trim();
+    const html = pareceHtml(bruto) ? sanitizeDescricaoHtml(bruto) : escHtml(bruto).replace(/\r?\n/g, "<br>");
+    const soTexto = html.replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ").trim();
+    if (!soTexto && !html.includes("<img")) return "\u2014";
+    return `<div class="descricao-view-shell"><div class="descricao-view">${html}</div></div>`;
+  }
+  function createDescricaoEditorMarkup(placeholder = "Detalhes da tarefa (opcional)", { compact = false } = {}) {
+    const toolbar = compact ? "" : `
+        <div class="descricao-editor-toolbar">
+          <div class="descricao-toolbar-left">
+            <button type="button" class="descricao-btn-anexo" title="Selecionar imagem do computador">
+              <i class="ti ti-photo-plus"></i>
+              <span>Anexar imagem</span>
+            </button>
+            <input type="file" class="descricao-input-anexo" accept="image/*" hidden />
+          </div>
+        </div>`;
+    return `
+    <div class="descricao-editor-wrap${compact ? " descricao-editor-wrap--compact" : ""}" data-descricao-editor>
+      <div class="descricao-editor-shell">
+        ${toolbar}
+        <div class="descricao-editor-body">
+          <div
+            class="descricao-editor"
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            data-placeholder="${escHtml(placeholder)}"
+          ></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function lerArquivoComoDataUrl(arquivo) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("N\xE3o foi poss\xEDvel ler a imagem."));
+      reader.readAsDataURL(arquivo);
+    });
+  }
+  function redimensionarImagem(dataUrl, maxLado = 1280, qualidade = 0.82) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        const escala = Math.min(1, maxLado / Math.max(width, height));
+        width = Math.max(1, Math.round(width * escala));
+        height = Math.max(1, Math.round(height * escala));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", qualidade));
+      };
+      img.onerror = () => reject(new Error("Imagem inv\xE1lida."));
+      img.src = dataUrl;
+    });
+  }
+  async function prepararImagem(arquivo) {
+    if (!arquivo?.type?.startsWith("image/")) {
+      throw new Error("Selecione um arquivo de imagem.");
+    }
+    if (arquivo.size > 12 * 1024 * 1024) {
+      throw new Error("A imagem deve ter no m\xE1ximo 12 MB.");
+    }
+    const dataUrl = await lerArquivoComoDataUrl(arquivo);
+    return redimensionarImagem(dataUrl);
+  }
+  function inserirImagemNoEditor(editor, dataUrl) {
+    editor.focus();
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = "Imagem";
+    img.className = "descricao-img-inline";
+    const sel = window.getSelection();
+    if (sel?.rangeCount) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(img);
+      range.setStartAfter(img);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      editor.appendChild(img);
+    }
+    editor.appendChild(document.createElement("br"));
+  }
+  function vincularEditor(wrap) {
+    if (!wrap || wrap.dataset.bound) return wrap;
+    wrap.dataset.bound = "1";
+    const shell = wrap.querySelector(".descricao-editor-shell");
+    const editor = wrap.querySelector(".descricao-editor");
+    const btnAnexo = wrap.querySelector(".descricao-btn-anexo");
+    const inputAnexo = wrap.querySelector(".descricao-input-anexo");
+    if (!editor) return wrap;
+    async function adicionarImagem(arquivo) {
+      try {
+        const dataUrl = await prepararImagem(arquivo);
+        inserirImagemNoEditor(editor, dataUrl);
+      } catch (err) {
+        alert(err.message || "Erro ao adicionar imagem.");
+      }
+    }
+    btnAnexo?.addEventListener("click", () => inputAnexo?.click());
+    inputAnexo?.addEventListener("change", () => {
+      const arquivo = inputAnexo.files?.[0];
+      inputAnexo.value = "";
+      if (arquivo) adicionarImagem(arquivo);
+    });
+    editor.addEventListener("focus", () => shell?.classList.add("is-focused"));
+    editor.addEventListener("blur", () => shell?.classList.remove("is-focused"));
+    editor.addEventListener("paste", (event) => {
+      const itens = event.clipboardData?.items;
+      if (!itens) return;
+      for (const item of itens) {
+        if (!item.type.startsWith("image/")) continue;
+        event.preventDefault();
+        const arquivo = item.getAsFile();
+        if (arquivo) adicionarImagem(arquivo);
+        return;
+      }
+    });
+    shell?.addEventListener("dragenter", (event) => {
+      if (![...event.dataTransfer?.types || []].includes("Files")) return;
+      event.preventDefault();
+    });
+    shell?.addEventListener("dragleave", (event) => {
+      if (![...event.dataTransfer?.types || []].includes("Files")) return;
+    });
+    shell?.addEventListener("dragover", (event) => {
+      if ([...event.dataTransfer?.types || []].includes("Files")) {
+        event.preventDefault();
+      }
+    });
+    shell?.addEventListener("drop", (event) => {
+      const arquivo = [...event.dataTransfer?.files || []].find((f) => f.type.startsWith("image/"));
+      if (!arquivo) return;
+      event.preventDefault();
+      adicionarImagem(arquivo);
+    });
+    return wrap;
+  }
+  function mountDescricaoEditor(container, { html = "", placeholder, compact = false } = {}) {
+    if (!container) return null;
+    container.innerHTML = createDescricaoEditorMarkup(placeholder, { compact });
+    const wrap = container.querySelector("[data-descricao-editor]");
+    vincularEditor(wrap);
+    const editor = wrap?.querySelector(".descricao-editor");
+    if (editor) {
+      const conteudo = html ? pareceHtml(html) ? sanitizeDescricaoHtml(html) : escHtml(html).replace(/\r?\n/g, "<br>") : "";
+      editor.innerHTML = conteudo;
+    }
+    return wrap;
+  }
+  function getDescricaoEditorValue(wrapOrContainer) {
+    const wrap = wrapOrContainer?.matches?.("[data-descricao-editor]") ? wrapOrContainer : wrapOrContainer?.querySelector?.("[data-descricao-editor]");
+    const editor = wrap?.querySelector(".descricao-editor");
+    if (!editor) return "";
+    const html = sanitizeDescricaoHtml(editor.innerHTML);
+    const texto = html.replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ").trim();
+    if (!texto && !html.includes("<img")) return "";
+    return html;
+  }
+  async function prepararImagemArquivo(arquivo) {
+    return prepararImagem(arquivo);
+  }
+
+  // demo/js/planner-os-modal.js
+  var DESCRICAO_ID = "os-input-descricao";
+  var GALERIA_ID = "os-anexos-galeria";
+  var osAnexoContextoId = null;
+  var anexosSalvos = [];
+  var anexosPendentes = [];
+  function esc(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function textoPlano(valor) {
+    const bruto = String(valor ?? "").trim();
+    if (!bruto) return "";
+    if (!/<[a-z][\s\S]*>/i.test(bruto)) return bruto;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = bruto;
+    return (tmp.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function getToken() {
+    return localStorage.getItem("planner_token") || "";
+  }
+  function getDescricaoEl() {
+    return document.getElementById(DESCRICAO_ID);
+  }
+  function getGaleriaEl() {
+    return document.getElementById(GALERIA_ID);
+  }
+  window.getOsDescricaoValor = function() {
+    return getDescricaoEl()?.value.trim() || "";
+  };
+  window.setOsDescricaoValor = function(valor = "") {
+    const el = getDescricaoEl();
+    if (el) el.value = textoPlano(valor);
+  };
+  window.resetOsDescricaoEditor = function() {
+    window.setOsDescricaoValor("");
+  };
+  window.plannerOsModalSetContexto = function(osId = null) {
+    osAnexoContextoId = osId ? Number(osId) : null;
+  };
+  function revogarUrlsPendentes() {
+    anexosPendentes.forEach((item) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    });
+  }
+  window.resetOsAnexosModal = function() {
+    plannerOsModalSetContexto(null);
+    revogarUrlsPendentes();
+    anexosPendentes = [];
+    anexosSalvos = [];
+    renderGaleriaAnexos();
+  };
+  async function fetchAutenticado(url, options = {}) {
+    const headers = {
+      Authorization: "Bearer " + getToken(),
+      Accept: "application/json",
+      ...options.headers || {}
+    };
+    return fetch(url, { ...options, headers, cache: "no-store" });
+  }
+  async function carregarBlobAutenticado(url) {
+    const response = await fetch(url, {
+      headers: { Authorization: "Bearer " + getToken() },
+      cache: "no-store"
+    });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return URL.createObjectURL(blob);
+  }
+  function renderGaleriaAnexos() {
+    const galeria = getGaleriaEl();
+    if (!galeria) return;
+    const itens = [
+      ...anexosSalvos.map((anexo) => ({ tipo: "salvo", ...anexo })),
+      ...anexosPendentes.map((anexo) => ({ tipo: "pendente", ...anexo }))
+    ];
+    if (!itens.length) {
+      galeria.innerHTML = '<div class="os-anexos-vazio">Nenhum anexo vinculado a esta OS.</div>';
+      return;
+    }
+    galeria.innerHTML = itens.map((item) => {
+      const src = item.previewUrl || item.blobUrl || "";
+      const nome = esc(item.nome_arquivo || item.nome || "Imagem");
+      const remover = item.tipo === "salvo" ? `onclick="removerAnexoSalvoOs(${item.id})"` : `onclick="removerAnexoPendenteOs('${item.tempId}')"`;
+      return `
+      <div class="os-anexo-card" data-anexo-tipo="${item.tipo}"${item.url ? ` data-anexo-url="${item.url}"` : ""}>
+        <div class="os-anexo-thumb" title="Clique para ampliar">
+          ${src ? `<img src="${src}" alt="${nome}">` : '<div class="os-anexo-thumb-loading"><i class="ti ti-loader-2"></i></div>'}
+        </div>
+        <div class="os-anexo-meta">
+          <span class="os-anexo-nome" title="${nome}">${nome}</span>
+          ${item.tipo === "pendente" ? '<span class="os-anexo-badge">Novo</span>' : ""}
+        </div>
+        <button type="button" class="os-anexo-remover" title="Remover anexo" ${remover}>
+          <i class="ti ti-x"></i>
+        </button>
+      </div>`;
+    }).join("");
+  }
+  async function hidratarPreviewsSalvos() {
+    for (const anexo of anexosSalvos) {
+      if (anexo.blobUrl || !anexo.url) continue;
+      anexo.blobUrl = await carregarBlobAutenticado(anexo.url);
+    }
+    renderGaleriaAnexos();
+  }
+  window.carregarAnexosOsModal = async function(osId) {
+    if (!osId) {
+      anexosSalvos = [];
+      renderGaleriaAnexos();
+      return;
+    }
+    plannerOsModalSetContexto(osId);
+    try {
+      const response = await fetchAutenticado(`/api/op-tasks/${osId}/anexos`);
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Erro ao carregar anexos.");
+      anexosSalvos = (payload.anexos || []).map((anexo) => ({ ...anexo, blobUrl: null }));
+      renderGaleriaAnexos();
+      await hidratarPreviewsSalvos();
+    } catch (error) {
+      anexosSalvos = [];
+      renderGaleriaAnexos();
+      console.error(error);
+    }
+  };
+  async function uploadAnexoApi(osId, arquivo, dataUrl) {
+    const mimeMatch = String(dataUrl).match(/^data:(image\/[a-z0-9.+-]+);base64,/i);
+    const mimeType = mimeMatch?.[1] || arquivo.type || "image/jpeg";
+    const response = await fetchAutenticado(`/api/op-tasks/${osId}/anexos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nome_arquivo: arquivo.name || "anexo.jpg",
+        mime_type: mimeType,
+        conteudo_base64: dataUrl
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.message || "N\xE3o foi poss\xEDvel salvar o anexo.");
+    }
+    return payload.anexo;
+  }
+  window.adicionarAnexosDiretoOs = async function(osId, arquivos) {
+    if (!osId || !arquivos?.length) return 0;
+    let enviados = 0;
+    for (const arquivo of arquivos) {
+      if (!arquivo?.type?.startsWith("image/")) continue;
+      const dataUrl = await prepararImagemArquivo(arquivo);
+      await uploadAnexoApi(Number(osId), arquivo, dataUrl);
+      enviados += 1;
+    }
+    if (!enviados) {
+      throw new Error("Selecione ao menos uma imagem v\xE1lida.");
+    }
+    return enviados;
+  };
+  function vincularBotaoAnexoDetalhe({ btnId, inputId, getOsId, onUploaded }) {
+    const btn = document.getElementById(btnId);
+    const input = document.getElementById(inputId);
+    if (!btn || !input || btn.dataset.boundDetalhe) return;
+    btn.dataset.boundDetalhe = "1";
+    btn.addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const osId = getOsId?.();
+      const arquivos = [...input.files || []];
+      input.value = "";
+      if (!osId || !arquivos.length) return;
+      btn.disabled = true;
+      try {
+        await window.adicionarAnexosDiretoOs(osId, arquivos);
+        await onUploaded?.(osId);
+      } catch (error) {
+        alert(error.message || "Erro ao anexar imagem.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+  function vincularAnexosDetalheOs() {
+    vincularBotaoAnexoDetalhe({
+      btnId: "os-detalhe-btn-anexo",
+      inputId: "os-detalhe-input-anexo",
+      getOsId: () => window.getOsDetalheAtualId?.(),
+      onUploaded: (osId) => window.atualizarAnexosDetalheOs?.(osId)
+    });
+    vincularBotaoAnexoDetalhe({
+      btnId: "ordem-os-detalhe-btn-anexo",
+      inputId: "ordem-os-detalhe-input-anexo",
+      getOsId: () => window.getOrdemOsDetalheAtualId?.(),
+      onUploaded: (osId) => window.atualizarAnexosOrdemOs?.(osId)
+    });
+  }
+  async function adicionarArquivos(arquivos) {
+    if (!arquivos?.length) return;
+    for (const arquivo of arquivos) {
+      if (!arquivo?.type?.startsWith("image/")) continue;
+      try {
+        const dataUrl = await prepararImagemArquivo(arquivo);
+        if (osAnexoContextoId) {
+          const salvo = await uploadAnexoApi(osAnexoContextoId, arquivo, dataUrl);
+          anexosSalvos.unshift({ ...salvo, blobUrl: null });
+          const ultimo = anexosSalvos[0];
+          ultimo.blobUrl = await carregarBlobAutenticado(ultimo.url);
+          renderGaleriaAnexos();
+        } else {
+          const previewUrl = URL.createObjectURL(arquivo);
+          anexosPendentes.push({
+            tempId: crypto.randomUUID(),
+            nome: arquivo.name || "anexo.jpg",
+            arquivo,
+            dataUrl,
+            previewUrl
+          });
+          renderGaleriaAnexos();
+        }
+      } catch (error) {
+        alert(error.message || "Erro ao anexar imagem.");
+      }
+    }
+  }
+  window.enviarAnexosPendentesOs = async function(osId) {
+    if (!osId || !anexosPendentes.length) return;
+    for (const item of [...anexosPendentes]) {
+      await uploadAnexoApi(osId, item.arquivo, item.dataUrl);
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    }
+    anexosPendentes = [];
+    await carregarAnexosOsModal(osId);
+  };
+  window.removerAnexoPendenteOs = function(tempId) {
+    const idx = anexosPendentes.findIndex((item) => item.tempId === tempId);
+    if (idx < 0) return;
+    const [removido] = anexosPendentes.splice(idx, 1);
+    if (removido?.previewUrl) URL.revokeObjectURL(removido.previewUrl);
+    renderGaleriaAnexos();
+  };
+  window.excluirAnexoOs = async function(osId, anexoId) {
+    if (!osId || !anexoId) return false;
+    if (!confirm("Remover este anexo da ordem de servi\xE7o?")) return false;
+    const response = await fetchAutenticado(`/api/op-tasks/${osId}/anexos/${anexoId}`, {
+      method: "DELETE"
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.message || "N\xE3o foi poss\xEDvel remover o anexo.");
+    }
+    return true;
+  };
+  window.removerAnexoSalvoOs = async function(anexoId) {
+    if (!osAnexoContextoId) return;
+    try {
+      const removido = anexosSalvos.find((item) => item.id === anexoId);
+      const ok = await window.excluirAnexoOs(osAnexoContextoId, anexoId);
+      if (!ok) return;
+      if (removido?.blobUrl) URL.revokeObjectURL(removido.blobUrl);
+      anexosSalvos = anexosSalvos.filter((item) => item.id !== anexoId);
+      renderGaleriaAnexos();
+    } catch (error) {
+      alert(error.message || "Erro ao remover anexo.");
+    }
+  };
+  function vincularExcluirAnexoDetalhe() {
+    if (document.body.dataset.anexoExcluirDetalheBound) return;
+    document.body.dataset.anexoExcluirDetalheBound = "1";
+    document.addEventListener("click", async (event) => {
+      const btn = event.target.closest(".os-anexo-detalhe-remover");
+      if (!btn) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const anexoId = Number(btn.dataset.anexoId);
+      const galeriaKanban = document.getElementById("os-detalhe-anexos-galeria");
+      const galeriaOrdem = document.getElementById("ordem-os-detalhe-anexos-galeria");
+      let osId = null;
+      let atualizar = null;
+      if (galeriaKanban?.contains(btn)) {
+        osId = window.getOsDetalheAtualId?.();
+        atualizar = () => window.atualizarAnexosDetalheOs?.(osId);
+      } else if (galeriaOrdem?.contains(btn)) {
+        osId = window.getOrdemOsDetalheAtualId?.();
+        atualizar = () => window.atualizarAnexosOrdemOs?.(osId);
+      }
+      if (!osId || !anexoId) return;
+      btn.disabled = true;
+      try {
+        const ok = await window.excluirAnexoOs(osId, anexoId);
+        if (ok) await atualizar?.();
+      } catch (error) {
+        alert(error.message || "Erro ao remover anexo.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+  function vincularAnexoOsModal() {
+    const btnAnexo = document.getElementById("os-btn-anexo");
+    const inputAnexo = document.getElementById("os-input-anexo");
+    if (!btnAnexo || !inputAnexo || btnAnexo.dataset.bound) return;
+    btnAnexo.dataset.bound = "1";
+    btnAnexo.addEventListener("click", () => inputAnexo.click());
+    inputAnexo.addEventListener("change", () => {
+      const arquivos = [...inputAnexo.files || []];
+      inputAnexo.value = "";
+      adicionarArquivos(arquivos);
+    });
+  }
+  var osTecnicosCatalogo = [];
+  var osTecnicosSelecionados = [];
+  function getOsTecnicosTagsEl() {
+    return document.getElementById("os-tecnicos-tags");
+  }
+  function getOsTecnicosDropdownEl() {
+    return document.getElementById("os-tecnicos-dropdown");
+  }
+  function renderOsTecnicosTags() {
+    const tags = getOsTecnicosTagsEl();
+    if (!tags) return;
+    if (!osTecnicosSelecionados.length) {
+      tags.innerHTML = '<span id="os-tecnicos-placeholder" style="color:var(--gray-400);font-size:13px">Selecione...</span>';
+      return;
+    }
+    tags.innerHTML = osTecnicosSelecionados.map((tec) => `
+    <span style="background:#eef2ff;color:#0c447c;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px">
+      ${esc(tec.nome)}
+      <i class="ti ti-x" style="font-size:10px;cursor:pointer" data-os-tecnico-remover="${esc(String(tec.id))}"></i>
+    </span>`).join("");
+  }
+  function renderOsTecnicosDropdown() {
+    const dropdown = getOsTecnicosDropdownEl();
+    if (!dropdown) return;
+    if (!osTecnicosCatalogo.length) {
+      dropdown.innerHTML = '<div style="padding:8px 12px;font-size:13px;color:var(--gray-400)">Nenhum t\xE9cnico dispon\xEDvel</div>';
+      return;
+    }
+    dropdown.innerHTML = osTecnicosCatalogo.map((tec) => {
+      const jaSelecionado = osTecnicosSelecionados.some((item) => item.id === tec.id);
+      const estilo = jaSelecionado ? "padding:8px 12px;font-size:13px;color:var(--gray-400);cursor:default" : "padding:8px 12px;cursor:pointer;font-size:13px;color:var(--gray-950)";
+      const acao = jaSelecionado ? "" : `data-os-tecnico-add="${tec.id}"`;
+      return `<div style="${estilo}" ${acao}>${esc(tec.nome)}</div>`;
+    }).join("");
+  }
+  async function buscarTecnicosOsModal(regiao) {
+    const url = regiao ? `/api/tecnicos?regiao=${encodeURIComponent(regiao)}` : "/api/tecnicos";
+    const response = await fetchAutenticado(url);
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  }
+  window.resetOsTecnicosModal = function() {
+    osTecnicosSelecionados = [];
+    renderOsTecnicosTags();
+    const dropdown = getOsTecnicosDropdownEl();
+    if (dropdown) dropdown.style.display = "none";
+  };
+  window.getOsTecnicosValor = function() {
+    return osTecnicosSelecionados.map((tec) => tec.nome).join(", ");
+  };
+  window.setOsTecnicosValor = function(valor = "") {
+    const nomes = String(valor || "").split(",").map((nome) => nome.trim()).filter(Boolean);
+    osTecnicosSelecionados = nomes.map((nome) => {
+      const cadastrado = osTecnicosCatalogo.find((tec) => tec.nome === nome);
+      return cadastrado ? { id: cadastrado.id, nome: cadastrado.nome } : { id: `legacy-${nome}`, nome };
+    });
+    renderOsTecnicosTags();
+  };
+  window.carregarTecnicosOsModal = async function(regiao = null) {
+    let tecnicos = await buscarTecnicosOsModal(regiao);
+    if (regiao && tecnicos.length === 0) {
+      tecnicos = await buscarTecnicosOsModal(null);
+    }
+    osTecnicosCatalogo = tecnicos;
+    renderOsTecnicosDropdown();
+    renderOsTecnicosTags();
+  };
+  window.toggleOsTecnicosDropdown = function() {
+    const dropdown = getOsTecnicosDropdownEl();
+    if (!dropdown) return;
+    dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+  };
+  function vincularOsTecnicosModal() {
+    const wrap = document.getElementById("os-tecnicos-wrap");
+    if (!wrap || wrap.dataset.bound) return;
+    wrap.dataset.bound = "1";
+    wrap.addEventListener("click", (event) => {
+      const addBtn = event.target.closest("[data-os-tecnico-add]");
+      if (addBtn) {
+        event.stopPropagation();
+        const id = Number(addBtn.dataset.osTecnicoAdd);
+        const cadastro = osTecnicosCatalogo.find((tec) => tec.id === id);
+        const nome = cadastro?.nome || "";
+        if (!nome || osTecnicosSelecionados.some((tec) => tec.id === id)) return;
+        osTecnicosSelecionados.push({ id, nome });
+        renderOsTecnicosTags();
+        renderOsTecnicosDropdown();
+        getOsTecnicosDropdownEl().style.display = "none";
+        return;
+      }
+      const removerBtn = event.target.closest("[data-os-tecnico-remover]");
+      if (removerBtn) {
+        event.stopPropagation();
+        const id = removerBtn.dataset.osTecnicoRemover;
+        osTecnicosSelecionados = osTecnicosSelecionados.filter((tec) => String(tec.id) !== String(id));
+        renderOsTecnicosTags();
+        renderOsTecnicosDropdown();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      const dropdown = getOsTecnicosDropdownEl();
+      if (!dropdown || dropdown.style.display === "none") return;
+      if (wrap.contains(event.target)) return;
+      dropdown.style.display = "none";
+    });
+  }
+  function iniciar() {
+    vincularAnexoOsModal();
+    vincularOsTecnicosModal();
+    vincularAnexosDetalheOs();
+    vincularExcluirAnexoDetalhe();
+    renderGaleriaAnexos();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+
+  // demo/js/api/client.js
+  function getToken2() {
+    return localStorage.getItem("planner_token");
+  }
+  async function parseJsonResponse(response) {
+    return response.json().catch(() => ({}));
+  }
+  function extrairErro(payload, fallback = "Erro na requisi\xE7\xE3o.") {
+    if (payload?.message) return payload.message;
+    if (payload?.errors) return Object.values(payload.errors).flat().join(" ");
+    return fallback;
+  }
+  async function getUrl(url) {
+    const token = getToken2();
+    const response = await fetch("/api/" + url, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+    const payload = await parseJsonResponse(response);
+    if (!response.ok) {
+      throw new Error(extrairErro(payload));
+    }
+    return payload;
+  }
+  async function putUrl(url, data) {
+    const token = getToken2();
+    const response = await fetch("/api/" + url, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+    const payload = await parseJsonResponse(response);
+    if (!response.ok) {
+      throw new Error(extrairErro(payload));
+    }
+    return payload;
+  }
+  async function destroyUrl(url) {
+    const token = getToken2();
+    const response = await fetch("/api/" + url, {
+      method: "DELETE",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+    const payload = await parseJsonResponse(response);
+    if (!response.ok) {
+      throw new Error(extrairErro(payload));
+    }
+    return payload;
+  }
+
+  // demo/js/modules/opTask.js
+  async function listarTarefas(opts = {}) {
+    const params = new URLSearchParams();
+    if (opts.limit) params.set("limit", String(opts.limit));
+    if (opts.categoria) params.set("categoria", opts.categoria);
+    if (opts.minhas) params.set("minhas", "1");
+    const qs = params.toString();
+    return getUrl("op-tasks" + (qs ? "?" + qs : ""));
+  }
+  async function atualizarTarefa(id, dados) {
+    return putUrl("op-tasks/" + id, dados);
+  }
+  async function deletarTarefa(id) {
+    return destroyUrl("op-tasks/" + id);
+  }
+
+  // demo/__m1.js
+  (async () => {
+    let tarefasMap = {};
+    let usuariosSistema = [];
+    function esc2(valor) {
+      if (valor == null || valor === "") return "";
+      return String(valor).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function textoResponsavel(responsavel) {
+      const lista = parseResponsaveis(responsavel);
+      if (!lista.length) return "N\xE3o tem respons\xE1vel pela tarefa";
+      return esc2(lista.join(", "));
+    }
+    function serializarResponsaveis(lista) {
+      return parseResponsaveis(lista.join(", ")).join(", ");
+    }
+    function renderResponsaveisTags(containerId, selecionados, onRemove) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      if (!selecionados.length) {
+        wrap.innerHTML = '<span class="responsaveis-empty">Nenhum respons\xE1vel selecionado.</span>';
+        return;
+      }
+      wrap.innerHTML = selecionados.map((username) => `
+      <span class="responsavel-tag" data-username="${esc2(username)}">
+        ${esc2(username)}
+        <button type="button" title="Remover" onclick="${onRemove}('${esc2(username)}')">
+          <i class="ti ti-x"></i>
+        </button>
+      </span>
+    `).join("");
+    }
+    function atualizarSelectResponsaveisDisponiveis(selectId, selecionados) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      const opcoes = usuariosSistema.filter((u) => !selecionados.includes(u.username)).map((u) => `<option value="${esc2(u.username)}">${esc2(u.username)}</option>`).join("");
+      select.innerHTML = `<option value="">Adicionar respons\xE1vel...</option>${opcoes}`;
+      select.value = "";
+    }
+    window.adicionarResponsavelEdicao = function(username) {
+      if (!username) return;
+      const wrap = document.getElementById("responsaveis-tags-edicao");
+      if (!wrap) return;
+      const atuais = Array.from(wrap.querySelectorAll(".responsavel-tag")).map((el) => el.dataset.username || "").filter(Boolean);
+      if (atuais.includes(username)) return;
+      atuais.push(username);
+      renderResponsaveisTags("responsaveis-tags-edicao", atuais, "removerResponsavelEdicao");
+      atualizarSelectResponsaveisDisponiveis("select-responsavel-edicao", atuais);
+    };
+    window.removerResponsavelEdicao = function(username) {
+      const wrap = document.getElementById("responsaveis-tags-edicao");
+      if (!wrap) return;
+      const atuais = Array.from(wrap.querySelectorAll(".responsavel-tag")).map((el) => el.dataset.username || "").filter((item) => item && item !== username);
+      renderResponsaveisTags("responsaveis-tags-edicao", atuais, "removerResponsavelEdicao");
+      atualizarSelectResponsaveisDisponiveis("select-responsavel-edicao", atuais);
+    };
+    function obterResponsaveisEdicao() {
+      const wrap = document.getElementById("responsaveis-tags-edicao");
+      if (!wrap) return [];
+      return Array.from(wrap.querySelectorAll(".responsavel-tag")).map((el) => el.dataset.username || "").filter(Boolean);
+    }
+    function montarCampoResponsaveisEdicao(valorAtual) {
+      const selecionados = parseResponsaveis(valorAtual);
+      const opcoes = usuariosSistema.filter((u) => !selecionados.includes(u.username)).map((u) => `<option value="${esc2(u.username)}">${esc2(u.username)}</option>`).join("");
+      return `
+      <div class="responsaveis-wrap">
+        <div class="responsaveis-tags" id="responsaveis-tags-edicao"></div>
+        <select id="select-responsavel-edicao" class="tarefa-input" style="height:38px;width:100%;box-sizing:border-box"
+          onchange="adicionarResponsavelEdicao(this.value)">
+          <option value="">Adicionar respons\xE1vel...</option>
+          ${opcoes}
+        </select>
+      </div>`;
+    }
+    function formatarPrazo(valor) {
+      if (!valor) return "";
+      const data = new Date(valor);
+      if (isNaN(data.getTime())) return valor;
+      return data.toLocaleDateString("pt-BR");
+    }
+    function formatarData(valor) {
+      if (!valor) return "\u2014";
+      const data = new Date(valor);
+      if (isNaN(data.getTime())) return valor;
+      return data.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    function prazoParaInput(valor) {
+      if (!valor) return "";
+      const data = new Date(valor);
+      if (isNaN(data.getTime())) return "";
+      return data.toISOString().slice(0, 10);
+    }
+    function normalizarStatus(status) {
+      if (status === "Finalizada") return "Finalizar";
+      if (status === "Impedimento") return "Em andamento";
+      return status || "Criada";
+    }
+    function badgeStatus(status) {
+      const normalizado = normalizarStatus(status);
+      const mapa = {
+        "Criada": "b-aberta",
+        "Em andamento": "b-media",
+        "Conclu\xEDda": "b-media",
+        "Finalizar": "b-baixa"
+      };
+      return `<span class="badge ${mapa[normalizado] || "b-cat-gen"}">${esc2(normalizado) || "\u2014"}</span>`;
+    }
+    function resumoDescricao(valor) {
+      if (!valor) return "";
+      const tmp = document.createElement("div");
+      tmp.innerHTML = String(valor);
+      const texto = (tmp.textContent || "").replace(/\s+/g, " ").trim();
+      if (!texto && String(valor).includes("<img")) return "Cont\xE9m imagem anexada";
+      if (!texto) return "";
+      return texto.length > 140 ? `${texto.slice(0, 140)}\u2026` : texto;
+    }
+    function campoDescricaoDetalhe(label, valor, id = "campo-descricao") {
+      return `
+      <div class="detail-field span-3">
+        <span class="detail-label">${label}</span>
+        <div class="detail-value descricao-field" id="${id}">${renderDescricaoView(valor)}</div>
+      </div>`;
+    }
+    function campoDetalhe(label, valor, span = 1, id = "") {
+      const spanClass = span === 3 ? " span-3" : span === 2 ? " span-2" : "";
+      const idAttr = id ? `id="${id}"` : "";
+      return `
+      <div class="detail-field${spanClass}">
+        <span class="detail-label">${label}</span>
+        <div class="detail-value" ${idAttr}>${valor || "\u2014"}</div>
+      </div>`;
+    }
+    function renderStatusChecks(t) {
+      const status = normalizarStatus(t.status);
+      return `
+      <div class="tarefa-status-checks">
+        <label class="tarefa-status-check">
+          <input type="checkbox" id="check-em-andamento" ${status === "Em andamento" ? "checked" : ""} onchange="alterarStatusTarefa('Em andamento', this)">
+          <span>Em andamento</span>
+        </label>
+        <label class="tarefa-status-check">
+          <input type="checkbox" id="check-concluida" ${status === "Conclu\xEDda" ? "checked" : ""} onchange="alterarStatusTarefa('Conclu\xEDda', this)">
+          <span>Conclu\xEDda</span>
+        </label>
+      </div>`;
+    }
+    function desmarcarOutrosChecks(tipoAtivo) {
+      const mapa = {
+        "Em andamento": "check-em-andamento",
+        "Conclu\xEDda": "check-concluida"
+      };
+      Object.entries(mapa).forEach(([tipo, id]) => {
+        if (tipo !== tipoAtivo) {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        }
+      });
+    }
+    function restaurarChecks(status) {
+      const normalizado = normalizarStatus(status);
+      const checkAndamento = document.getElementById("check-em-andamento");
+      const checkConcluida = document.getElementById("check-concluida");
+      if (checkAndamento) checkAndamento.checked = normalizado === "Em andamento";
+      if (checkConcluida) checkConcluida.checked = normalizado === "Conclu\xEDda";
+    }
+    async function alterarStatusTarefa(tipo, checkbox) {
+      const id = document.getElementById("detalhe-conteudo")?.dataset?.id;
+      if (!id) return;
+      const statusAnterior = normalizarStatus(tarefasMap[id]?.status);
+      let novoStatus = "Criada";
+      if (checkbox.checked && ["Em andamento", "Conclu\xEDda"].includes(tipo)) {
+        novoStatus = tipo;
+        desmarcarOutrosChecks(tipo);
+      }
+      if (novoStatus === statusAnterior) return;
+      const checks = ["check-em-andamento", "check-concluida"];
+      checks.forEach((cid) => {
+        const el = document.getElementById(cid);
+        if (el) el.disabled = true;
+      });
+      try {
+        const resultado = await atualizarTarefa(id, { status: novoStatus, categoria: "tarefas" });
+        const tarefa = resultado.opTask || resultado.tarefa || resultado;
+        if (window.plannerEstaExcluida?.(id)) return;
+        tarefasMap[id] = tarefa;
+        const badgesEl = document.querySelector("#detalhe-conteudo .detail-badges");
+        if (badgesEl) {
+          badgesEl.innerHTML = `${badgeStatus(tarefa.status)}<span class="badge b-cat-gen">Tarefa</span>`;
+        }
+        atualizarCardSuasTarefas(tarefa);
+        window.plannerSyncTarefa?.(tarefa);
+        await window.plannerAposMutacaoLocal?.();
+      } catch (err) {
+        restaurarChecks(statusAnterior);
+        alert(err.message || "Erro ao atualizar status.");
+      } finally {
+        checks.forEach((cid) => {
+          const el = document.getElementById(cid);
+          if (el) el.disabled = false;
+        });
+      }
+    }
+    function statusClasseItem(status) {
+      const normalizado = normalizarStatus(status);
+      const mapa = {
+        "Criada": "criada",
+        "Em andamento": "andamento",
+        "Conclu\xEDda": "concluida",
+        "Finalizar": "finalizar"
+      };
+      return mapa[normalizado] || "criada";
+    }
+    function prazoInfo(valor) {
+      if (!valor) return null;
+      const data = new Date(valor);
+      if (isNaN(data.getTime())) return null;
+      const hoje = /* @__PURE__ */ new Date();
+      hoje.setHours(0, 0, 0, 0);
+      data.setHours(0, 0, 0, 0);
+      const diff = Math.round((data - hoje) / (1e3 * 60 * 60 * 24));
+      let classe = "";
+      if (diff < 0) classe = "starefa-item-prazo--vencido";
+      else if (diff === 0) classe = "starefa-item-prazo--hoje";
+      return {
+        texto: formatarPrazo(valor),
+        classe,
+        label: diff < 0 ? "Vencida" : diff === 0 ? "Hoje" : null
+      };
+    }
+    function renderCardTarefa(t) {
+      tarefasMap[t.id] = t;
+      const statusLabel = normalizarStatus(t.status);
+      const statusClass = statusClasseItem(t.status);
+      const prazo = prazoInfo(t.prazo);
+      const descricao = resumoDescricao(t.descricao);
+      return `
+      <article class="starefa-item starefa-item--${statusClass}" data-id="${t.id}">
+        <div class="starefa-item-main">
+          <div class="starefa-item-top">
+            <h4 class="starefa-item-title">${esc2(t.titulo) || "Sem t\xEDtulo"}</h4>
+            <span class="starefa-item-status">${esc2(statusLabel)}</span>
+          </div>
+          ${descricao ? `<p class="starefa-item-desc">${esc2(descricao)}</p>` : ""}
+          <div class="starefa-item-meta">
+            <span class="starefa-item-meta-item starefa-item-code">
+              <i class="ti ti-hash"></i>${esc2(t.taskCode || "S/C")}
+            </span>
+            ${prazo ? `
+              <span class="starefa-item-meta-item starefa-item-prazo ${prazo.classe}">
+                <i class="ti ti-calendar"></i>
+                ${prazo.label ? `<span>${prazo.label} \xB7</span>` : ""}
+                ${prazo.texto}
+              </span>
+            ` : ""}
+          </div>
+        </div>
+        <div class="starefa-item-action" aria-hidden="true">
+          <i class="ti ti-chevron-right"></i>
+        </div>
+      </article>`;
+    }
+    function atualizarContadorSuasTarefas(qtd) {
+      const el = document.getElementById("suas-tarefas-count");
+      if (!el) return;
+      if (!qtd) {
+        el.textContent = "";
+        return;
+      }
+      el.textContent = qtd === 1 ? "1 tarefa" : `${qtd} tarefas`;
+    }
+    function atualizarContadorSuasTarefasFromDom() {
+      const qtd = document.querySelectorAll("#suas-tarefas-body .starefa-item").length;
+      atualizarContadorSuasTarefas(qtd);
+    }
+    function renderVazio() {
+      return `
+      <div class="suas-tarefas-empty">
+        <i class="ti ti-checklist"></i>
+        <span>Nenhuma tarefa atribu\xEDda a voc\xEA.</span>
+      </div>`;
+    }
+    function renderErro(mensagem) {
+      return `<div class="suas-tarefas-empty"><i class="ti ti-alert-circle"></i><span>${esc2(mensagem)}</span></div>`;
+    }
+    function tarefaEstaFinalizada(status) {
+      return normalizarStatus(status) === "Finalizar";
+    }
+    function removerCardSuasTarefas(id) {
+      const card = document.querySelector(`#suas-tarefas-body .starefa-item[data-id="${CSS.escape(String(id))}"]`);
+      if (card) card.remove();
+      delete tarefasMap[id];
+      const container = document.getElementById("suas-tarefas-body");
+      const qtd = container?.querySelectorAll(".starefa-item").length || 0;
+      if (qtd === 0 && container) {
+        container.innerHTML = renderVazio();
+      }
+      atualizarContadorSuasTarefas(qtd);
+    }
+    function atualizarCardSuasTarefas(tarefa) {
+      if (!tarefa?.id) return;
+      if (tarefa.categoria && tarefa.categoria !== "tarefas") return;
+      if (window.plannerEstaExcluida?.(tarefa.id)) return;
+      if (tarefaEstaFinalizada(tarefa.status)) {
+        removerCardSuasTarefas(tarefa.id);
+        return;
+      }
+      tarefasMap[tarefa.id] = tarefa;
+      const seletor = `#suas-tarefas-body .starefa-item[data-id="${CSS.escape(String(tarefa.id))}"]`;
+      const card = document.querySelector(seletor);
+      if (card) {
+        card.outerHTML = renderCardTarefa(tarefa);
+        atualizarContadorSuasTarefasFromDom();
+        return;
+      }
+      const user = JSON.parse(localStorage.getItem("planner_user") || "null");
+      if (user?.username && responsavelInclui(tarefa.responsavel, user.username)) {
+        const container = document.getElementById("suas-tarefas-body");
+        if (container?.querySelector(".suas-tarefas-empty")) {
+          container.innerHTML = renderCardTarefa(tarefa);
+        } else {
+          container?.insertAdjacentHTML("afterbegin", renderCardTarefa(tarefa));
+        }
+        atualizarContadorSuasTarefasFromDom();
+      }
+    }
+    function parseResponsaveis(valor) {
+      if (!valor) return [];
+      return String(valor).split(",").map((item) => item.trim()).filter(Boolean).filter((item, index, lista) => lista.indexOf(item) === index);
+    }
+    function responsavelInclui(responsavel, username) {
+      if (!username) return false;
+      return parseResponsaveis(responsavel).includes(username);
+    }
+    function filtrarTarefasDoUsuario(tarefas) {
+      const user = JSON.parse(localStorage.getItem("planner_user") || "null");
+      const username = user?.username || "";
+      return (Array.isArray(tarefas) ? tarefas : []).filter((t) => {
+        if (t.categoria && t.categoria !== "tarefas") return false;
+        if (!username || !responsavelInclui(t.responsavel, username)) return false;
+        return !tarefaEstaFinalizada(t.status);
+      });
+    }
+    async function carregarIndicadores() {
+      const token = localStorage.getItem("planner_token");
+      if (!token) return;
+      const response = await fetch("/api/op-tasks?limit=500", {
+        headers: { Authorization: "Bearer " + token, Accept: "application/json" }
+      });
+      if (!response.ok) return;
+      const tarefas = await response.json();
+      const hoje = (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
+      const fechada = (t) => ["Finalizada", "Conclu\xEDda"].includes(t.status);
+      const escrever = (id, valor) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = valor;
+      };
+      escrever("m-criadas", tarefas.filter((t) => ["Criada", "Aberta"].includes(t.status)).length);
+      escrever("m-andamento", tarefas.filter((t) => t.status === "Em andamento").length);
+      escrever("m-impedimentos", tarefas.filter((t) => t.status === "Impedimento").length);
+      escrever("m-finalizadas", tarefas.filter(fechada).length);
+      escrever("m-total", tarefas.length);
+      escrever("m-criadas-hoje", `+${tarefas.filter((t) => String(t.criadaEm || "").startsWith(hoje)).length} hoje`);
+      escrever("m-finalizadas-hoje", `+${tarefas.filter((t) => fechada(t) && String(t.updated_at || "").startsWith(hoje)).length} hoje`);
+      const regioes = { centro: 0, norte: 0, nd: 0 };
+      tarefas.filter((t) => !fechada(t)).forEach((t) => {
+        const chave = String(t.regiao || "").toLowerCase();
+        regioes[chave in regioes ? chave : "nd"] += 1;
+      });
+      const maior = Math.max(1, ...Object.values(regioes));
+      Object.entries(regioes).forEach(([chave, total]) => {
+        escrever(`region-n-${chave}`, total);
+        const barra = document.getElementById(`region-bar-${chave}`);
+        if (barra) barra.style.width = `${total / maior * 100}%`;
+      });
+    }
+    document.addEventListener("DOMContentLoaded", carregarIndicadores);
+    async function carregarSuasTarefas() {
+      const container = document.getElementById("suas-tarefas-body");
+      if (!container) return;
+      const gen = window.plannerBeginReload?.() ?? 0;
+      try {
+        const tarefas = await listarTarefas({ categoria: "tarefas", minhas: true, limit: 50 });
+        if (window.plannerIsReloadCurrent && !window.plannerIsReloadCurrent(gen)) return;
+        const base = Array.isArray(tarefas) ? tarefas : [];
+        const filtradas = window.plannerFiltrarExcluidas ? window.plannerFiltrarExcluidas(base) : base;
+        const lista = filtrarTarefasDoUsuario(filtradas);
+        Object.keys(tarefasMap).forEach((k) => delete tarefasMap[k]);
+        if (!lista.length) {
+          container.innerHTML = renderVazio();
+          atualizarContadorSuasTarefas(0);
+          return;
+        }
+        container.innerHTML = lista.map(renderCardTarefa).join("");
+        atualizarContadorSuasTarefas(lista.length);
+        window.plannerPurgarCardsExcluidos?.();
+      } catch (err) {
+        container.innerHTML = renderErro(err.message || "Erro ao carregar tarefas.");
+      }
+    }
+    async function carregarUsuariosSistema() {
+      const token = localStorage.getItem("planner_token");
+      const response = await fetch("/api/usuarios/opcoes", {
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Erro ao carregar usu\xE1rios.");
+      usuariosSistema = (data.usuarios || []).filter((u) => u.funcao !== "tecnico");
+    }
+    function resetBotoesDetalhe() {
+      document.getElementById("btn-excluir").style.display = "";
+      document.getElementById("btn-editar").style.display = "";
+      document.getElementById("btn-salvar").style.display = "none";
+      document.getElementById("btn-cancelar").style.display = "none";
+    }
+    function renderDetalhe(t) {
+      document.getElementById("detalhe-titulo").textContent = t.titulo || "Tarefa";
+      document.getElementById("detalhe-subtitulo").textContent = t.taskCode ? `C\xF3digo: ${t.taskCode}` : "";
+      document.getElementById("detalhe-conteudo").innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:16px" class="detail-enter">
+        <div class="detail-badges">
+          ${badgeStatus(t.status)}
+          <span class="badge b-cat-gen">Tarefa</span>
+        </div>
+        ${renderStatusChecks(t)}
+        <div class="detail-grid-2">
+          ${campoDetalhe("T\xEDtulo", esc2(t.titulo), 1, "campo-titulo")}
+          ${campoDetalhe("Respons\xE1veis", textoResponsavel(t.responsavel), 1, "campo-responsavel")}
+        </div>
+        <div class="detail-grid">
+          ${campoDescricaoDetalhe("Descri\xE7\xE3o", t.descricao)}
+        </div>
+        <div class="detail-grid-2">
+          ${campoDetalhe("Prazo", t.prazo ? formatarPrazo(t.prazo) : "\u2014", 1, "campo-prazo")}
+          ${campoDetalhe("Criado em", formatarData(t.criadaEm))}
+        </div>
+        <div class="detail-grid-2">
+          <div class="detail-field">
+            <span class="detail-label">C\xF3digo da tarefa</span>
+            <div class="detail-value">${esc2(t.taskCode) || "\u2014"}</div>
+          </div>
+          <div class="detail-field">
+            <span class="detail-label">Atualizado em</span>
+            <div class="detail-value">${formatarData(t.updated_at)}</div>
+          </div>
+        </div>
+      </div>`;
+      document.getElementById("detalhe-conteudo").dataset.id = t.id;
+    }
+    function renderDetalheLoading() {
+      document.getElementById("detalhe-titulo").textContent = "Carregando...";
+      document.getElementById("detalhe-subtitulo").textContent = "";
+      document.getElementById("detalhe-conteudo").innerHTML = `
+      <div class="detail-loading detail-enter">
+        <i class="ti ti-loader"></i> Buscando informa\xE7\xF5es...
+      </div>`;
+    }
+    function renderDetalheErro(mensagem) {
+      document.getElementById("detalhe-titulo").textContent = "Erro ao carregar";
+      document.getElementById("detalhe-subtitulo").textContent = "";
+      document.getElementById("detalhe-conteudo").innerHTML = `<div class="detail-error detail-enter">${esc2(mensagem)}</div>`;
+    }
+    async function abrirDetalhe(id) {
+      document.getElementById("detalhe-overlay").classList.add("open");
+      resetBotoesDetalhe();
+      renderDetalheLoading();
+      const token = localStorage.getItem("planner_token");
+      try {
+        const response = await fetch(`/api/op-tasks/${id}`, {
+          headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+          cache: "no-store"
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          renderDetalheErro(data.message || "N\xE3o foi poss\xEDvel carregar.");
+          return;
+        }
+        const tarefa = data.opTask || data.tarefa || data;
+        if (tarefa.categoria && tarefa.categoria !== "tarefas") {
+          renderDetalheErro("Tarefa n\xE3o encontrada.");
+          return;
+        }
+        tarefasMap[tarefa.id] = tarefa;
+        renderDetalhe(tarefa);
+      } catch {
+        renderDetalheErro("Erro de conex\xE3o.");
+      }
+    }
+    function fecharDetalhe() {
+      fecharConfirmacaoExclusao();
+      document.getElementById("detalhe-overlay").classList.remove("open");
+      resetBotoesDetalhe();
+    }
+    async function ativarEdicao() {
+      if (!usuariosSistema.length) {
+        try {
+          await carregarUsuariosSistema();
+        } catch (err) {
+          alert(err.message || "N\xE3o foi poss\xEDvel carregar os usu\xE1rios.");
+          return;
+        }
+      }
+      window.plannerDetalheEdicao?.mostrarBotoesEdicao?.();
+      document.getElementById("btn-excluir").style.display = "none";
+      document.getElementById("btn-editar").style.display = "none";
+      document.getElementById("btn-salvar").style.display = "flex";
+      document.getElementById("btn-cancelar").style.display = "flex";
+      const id = document.getElementById("detalhe-conteudo")?.dataset?.id;
+      const tarefa = id ? tarefasMap[id] : null;
+      const tituloEl = document.getElementById("campo-titulo");
+      if (tituloEl) {
+        const valor = tarefa?.titulo ?? tituloEl.textContent.trim();
+        tituloEl.textContent = valor === "\u2014" ? "" : valor;
+        window.plannerDetalheEdicao.ativarCampos([{ id: "campo-titulo", tipo: "text" }]);
+      }
+      const descEl = document.getElementById("campo-descricao");
+      if (descEl) {
+        mountDescricaoEditor(descEl, { html: tarefa?.descricao || "", placeholder: "Detalhes da tarefa (opcional)" });
+      }
+      const respEl = document.getElementById("campo-responsavel");
+      if (respEl) {
+        const bruto = tarefa?.responsavel || "";
+        respEl.innerHTML = montarCampoResponsaveisEdicao(bruto);
+        renderResponsaveisTags(
+          "responsaveis-tags-edicao",
+          parseResponsaveis(bruto),
+          "removerResponsavelEdicao"
+        );
+      }
+      const prazoEl = document.getElementById("campo-prazo");
+      if (prazoEl) {
+        const valor = prazoParaInput(tarefa?.prazo) || "";
+        prazoEl.textContent = valor || "\u2014";
+        window.plannerDetalheEdicao.ativarCampos([{ id: "campo-prazo", tipo: "date" }]);
+      }
+    }
+    async function salvarEdicao() {
+      const id = document.getElementById("detalhe-conteudo")?.dataset?.id;
+      if (!id) return;
+      const titulo = document.querySelector("#campo-titulo input")?.value?.trim() || "";
+      const responsavel = serializarResponsaveis(obterResponsaveisEdicao());
+      const descricao = getDescricaoEditorValue(document.getElementById("campo-descricao")) || "";
+      const prazo = document.querySelector("#campo-prazo input")?.value || "";
+      if (!titulo) {
+        alert("Informe o t\xEDtulo da tarefa.");
+        return;
+      }
+      const btn = document.getElementById("btn-salvar");
+      if (btn) btn.disabled = true;
+      const dados = { titulo, descricao, responsavel };
+      if (prazo) dados.prazo = prazo;
+      else dados.prazo = null;
+      try {
+        const resultado = await atualizarTarefa(id, dados);
+        const tarefa = resultado.opTask || resultado.tarefa || resultado;
+        tarefasMap[tarefa.id] = tarefa;
+        fecharDetalhe();
+        if (!window.plannerEstaExcluida?.(id)) {
+          atualizarCardSuasTarefas(tarefa);
+          window.plannerSyncTarefa?.(tarefa);
+        }
+        await window.plannerAposMutacaoLocal?.();
+      } catch (err) {
+        console.error("Erro ao salvar tarefa:", err);
+        alert(err.message || "Erro ao salvar altera\xE7\xF5es.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    function cancelarEdicao() {
+      const id = document.getElementById("detalhe-conteudo")?.dataset?.id;
+      resetBotoesDetalhe();
+      if (id) abrirDetalhe(id);
+    }
+    function abrirConfirmacaoExclusao() {
+      const titulo = document.getElementById("detalhe-titulo")?.textContent?.trim() || "esta tarefa";
+      document.getElementById("confirm-excluir-text").textContent = `Tem certeza que deseja excluir "${titulo}"? Esta a\xE7\xE3o n\xE3o pode ser desfeita.`;
+      document.getElementById("confirm-excluir-overlay").classList.add("open");
+    }
+    function fecharConfirmacaoExclusao() {
+      document.getElementById("confirm-excluir-overlay")?.classList.remove("open");
+    }
+    async function confirmarExclusaoTarefa() {
+      const id = document.getElementById("detalhe-conteudo")?.dataset?.id;
+      if (!id) return;
+      const btn = document.getElementById("btn-confirmar-excluir");
+      btn.disabled = true;
+      window.plannerPausarPolling?.(3e4);
+      window.plannerMarcarExcluida?.(id);
+      window.plannerRemoverCardKanban?.(id);
+      window.plannerInvalidateReloads?.();
+      try {
+        await deletarTarefa(id);
+        window.plannerConfirmarExclusaoServidor?.(id);
+        fecharConfirmacaoExclusao();
+        fecharDetalhe();
+        delete tarefasMap[id];
+        window.plannerSyncExclusaoTarefa?.(id);
+        window.plannerPausarPolling?.(12e4);
+        await window.plannerNotifyLocalMutation?.();
+      } catch (err) {
+        window.plannerDesmarcarExcluida?.(id);
+        await carregarSuasTarefas();
+        alert(err.message || "Erro ao excluir tarefa.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    window.abrirDetalhe = abrirDetalhe;
+    window.fecharDetalhe = fecharDetalhe;
+    window.alterarStatusTarefa = alterarStatusTarefa;
+    window.ativarEdicao = ativarEdicao;
+    window.salvarEdicao = salvarEdicao;
+    window.cancelarEdicao = cancelarEdicao;
+    window.abrirConfirmacaoExclusao = abrirConfirmacaoExclusao;
+    window.fecharConfirmacaoExclusao = fecharConfirmacaoExclusao;
+    window.confirmarExclusaoTarefa = confirmarExclusaoTarefa;
+    window.carregarSuasTarefas = carregarSuasTarefas;
+    window.atualizarCardSuasTarefas = atualizarCardSuasTarefas;
+    document.getElementById("suas-tarefas-body")?.addEventListener("click", (e) => {
+      const card = e.target.closest(".starefa-item[data-id]");
+      if (card?.dataset.id) abrirDetalhe(card.dataset.id);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (document.getElementById("confirm-excluir-overlay")?.classList.contains("open")) {
+        fecharConfirmacaoExclusao();
+        return;
+      }
+      if (document.getElementById("detalhe-overlay")?.classList.contains("open")) {
+        fecharDetalhe();
+      }
+    });
+    carregarSuasTarefas();
+  })();
+})();

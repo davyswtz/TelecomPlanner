@@ -28,6 +28,8 @@ deploy/env/planner.env
 
 # Dados operacionais (ficam só no servidor / na máquina de quem faz deploy)
 /public/json/*.json
+!/public/json/cto-centro.json
+!/public/json/cto-norte.json
 /database/seeders/data/*.json
 !/database/seeders/data/*.example.json
 

@@ -22,7 +22,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | URLs públicas HTTPS para o Google Chat buscar imagens da OS (sem login).
-    | Defina PLANNER_PUBLIC_URL com o domínio real (ex.: https://planner.tecom.com.br).
+    | Defina PLANNER_PUBLIC_URL com o domínio real (ex.: https://planner.exemplo.com.br).
     |
     */
 

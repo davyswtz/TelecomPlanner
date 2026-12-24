@@ -4,10 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Tokens de API (Sanctum). Não existe no dump Hostinger.
- * tokenable_id é VARCHAR porque usuario.username é a chave primária.
- */
+/** Tokens Sanctum; tokenable_id é string (PK = username). */
 return new class extends Migration
 {
     public function up(): void

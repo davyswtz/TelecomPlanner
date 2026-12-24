@@ -4,10 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Schema alinhado ao banco de produção (Hostinger / phpMyAdmin dump).
- * Usa hasTable() para ser seguro em bancos já existentes.
- */
+/** Schema base; hasTable() permite rodar em banco existente. */
 return new class extends Migration
 {
     public function up(): void
