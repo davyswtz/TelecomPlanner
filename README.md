@@ -1,52 +1,64 @@
-# TelecomPlanner
+<h1 align="center">TelecomPlanner</h1>
 
-Sistema de gestão operacional para equipes de campo de telecom: kanban por tipo de
-demanda, ordens de serviço, agenda de técnicos e notificações no chat.
+<p align="center">Sistema web para organizar o trabalho de campo de um provedor de internet:<br>
+chamados, ordens de serviço e agenda dos técnicos em um só painel.</p>
 
-**[Abrir a demonstração](https://telecomplanner-davy.netlify.app/)** (login `demo` / `demo123`)
+<p align="center">
+  <a href="https://telecomplanner-davy.netlify.app/"><img src="https://img.shields.io/badge/Abrir_demonstra%C3%A7%C3%A3o-4F46E5?style=for-the-badge" alt="Abrir demonstração"></a>
+</p>
 
-A demo roda inteira no navegador, com dados fictícios. Nada é enviado a um servidor.
+<p align="center">Login já preenchido (<code>demo</code> / <code>demo123</code>). Dados fictícios, sem instalação.</p>
 
-## O problema
+<p align="center">
+  <img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white" alt="PHP 8.3">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white" alt="MySQL 8">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
+</p>
+
+![Kanban de rompimentos](docs/prints/kanban.png)
+
+## O problema e a solução
 
 O status do trabalho de campo ficava espalhado entre planilhas, grupos de mensagem e
-sistemas que não conversavam. O TelecomPlanner reúne o ciclo todo, do chamado à
-finalização em campo, em um só painel.
+sistemas que não conversavam. O TelecomPlanner reúne o ciclo inteiro, da abertura do
+chamado à finalização em campo.
 
-## Funcionalidades
+## Telas
 
-- Kanban por demanda: rompimento, troca de poste, troca de etiqueta, otimização de
-  rede, atendimento, correção de sinal, manutenção corretiva e certificação de postes
-- Ordens de serviço ligadas à tarefa principal, com sequência, anexos e histórico
-- Agenda de técnicos com duração das OS e indisponibilidades
-- Painel com indicadores, mapa de caixas e exportação para Excel
-- Notificações por região no Google Chat e no Telegram, com mensagens editáveis
-- Atualização do quadro em tempo real (long polling e broadcast)
-- Login por token e permissões por usuário
+<table>
+  <tr>
+    <td width="50%"><img src="docs/prints/ordens-de-servico.png" alt="Painel de ordens de serviço"><br><b>Ordens de serviço</b>: indicadores, filtros e exportação para Excel</td>
+    <td width="50%"><img src="docs/prints/detalhe.png" alt="Detalhe de um rompimento"><br><b>Detalhe da demanda</b>: dados do chamado e OS vinculadas</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/prints/agenda.png" alt="Agenda dos técnicos"><br><b>Agenda</b>: OS distribuídas por técnico e horário</td>
+    <td width="50%"><img src="docs/prints/mensagens.png" alt="Editor de mensagens"><br><b>Mensagens</b>: modelos editáveis para Google Chat e Telegram</td>
+  </tr>
+</table>
 
-## Stack
+## Destaques técnicos
 
-PHP 8.3, Laravel 13, Sanctum, MySQL 8, Blade, JavaScript, Leaflet, Reverb/Pusher,
-PhpSpreadsheet, Docker e PHPUnit.
-
-## Arquitetura
+- **API REST em Laravel** com autenticação por token (Sanctum) e permissões por usuário
+- **Regras de negócio em camada de serviços**, separadas dos controllers
+- **Quadro em tempo real** com long polling e broadcast (Reverb/Pusher)
+- **Notificações automáticas** por região no Google Chat e no Telegram
+- **Mapas** com Leaflet e **planilhas** com PhpSpreadsheet
+- **Docker** para subir o ambiente e testes com PHPUnit no GitHub Actions
 
 ```
-Navegador (Blade + JS)
-        │  Bearer token
-        ▼
-API REST ─► Controllers ─► Services ─► Models ─► MySQL
-                              │
-                              └─► Google Chat, Telegram, ERP e mapa de rede
+Navegador (Blade + JS) ─► API REST ─► Controllers ─► Services ─► Models ─► MySQL
+                                                        │
+                                                        └─► Google Chat, Telegram, ERP e mapa de rede
 ```
 
-As regras de negócio ficam em `app/Services`. Toda demanda, principal ou OS, é um
-registro de `op_tasks`, separado por `categoria` e `parent_task_id`.
-Mais detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+Nesta versão pública, as integrações com ERP e mapa de rede são **simuladas**, e a
+demonstração responde a API direto no navegador. Detalhes em
+[`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
-As integrações com ERP e mapa de rede são **simuladas** nesta versão pública.
-
-## Rodando localmente
+<details>
+<summary><b>Como rodar localmente</b></summary>
 
 Requer PHP 8.3, Composer e MySQL 8.
 
@@ -59,21 +71,12 @@ php artisan migrate --seed   # usuário demo e técnicos fictícios (só para te
 php artisan serve
 ```
 
-Com Docker: `cp deploy/env/docker.env.example .env && docker compose up -d --build`.
+Com Docker: `cp deploy/env/docker.env.example .env && docker compose up -d --build`
 
-## Testes
+Testes: `composer run test`
 
-```bash
-composer run test
-```
-
-## Demo estática
-
-A pasta [`demo/`](demo/) tem as mesmas telas do sistema, com a API respondida no
-navegador. Está publicada em https://telecomplanner-davy.netlify.app/.
+</details>
 
 ## Autor
 
 **Davy Andrade** · [GitHub](https://github.com/davyswtz) · [LinkedIn](https://linkedin.com/in/davyandrade-dev)
-
-Publicado como portfólio. Todos os direitos reservados.
